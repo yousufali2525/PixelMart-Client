@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { signOut } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
+
+export function Navbar() {
+  const { isAuthenticated, isLoading, role } = useAuth();
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const links = [
+    { href: "/", label: "Home" },
+    { href: "/explore", label: "Explore Products" },
+    { href: "/become-seller", label: "Become a Seller" },
+    ...(isAuthenticated ? [{ href: `/dashboard/${role}`, label: "Dashboard" }] : []),
+  ];
+
+  async function logout() {
+    await signOut();
+    setOpen(false);
+    router.push("/");
+  }
+
+  const items = (
+    <>
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          onClick={() => setOpen(false)}
+          className={cn(
+            "text-sm font-medium hover:text-primary",
+            pathname === link.href && "text-primary"
+          )}
+        >
+          {link.label}
+        </Link>
+      ))}
+      {isLoading ? null : isAuthenticated ? (
+        <Button variant="outline" onClick={logout}>
+          Logout
+        </Button>
+      ) : (
+        <>
+          <Link href="/login" onClick={() => setOpen(false)} className={buttonVariants({ variant: "outline" })}>
+            Login
+          </Link>
+          <Link href="/register" onClick={() => setOpen(false)} className={buttonVariants()}>
+            Register
+          </Link>
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <Logo />
+        <nav className="hidden items-center gap-6 md:flex">{items}</nav>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          aria-label="Toggle menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </Button>
+      </div>
+      {open && <nav className="flex flex-col gap-4 border-t p-4 md:hidden">{items}</nav>}
+    </header>
+  );
+}

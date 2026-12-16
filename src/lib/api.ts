@@ -3,7 +3,7 @@ import type { ApiErrorShape } from "@/types";
 
 export class ApiError extends Error {
   status: number;
-  data?: ApiErrorShape | unknown;
+  data?: unknown;
 
   constructor(message: string, status: number, data?: unknown) {
     super(message);
@@ -13,71 +13,31 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = Omit<RequestInit, "body"> & {
-  body?: unknown;
-  /** When true (default), body is JSON-stringified and JSON content-type is set. */
-  json?: boolean;
-};
+type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
 
-const isFormData = (value: unknown): value is FormData =>
-  typeof FormData !== "undefined" && value instanceof FormData;
-
-async function parseResponse(res: Response): Promise<unknown> {
-  const contentType = res.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
-    return res.json().catch(() => null);
-  }
-  const text = await res.text().catch(() => "");
-  return text || null;
-}
-
-function buildUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) return path;
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `${env.apiUrl}${normalized}`;
-}
-
-/**
- * Typed fetch wrapper for the PixelMart API.
- * - Always includes credentials (cookies) for Better Auth session.
- * - Throws ApiError on non-2xx responses.
- */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, json = true, headers, ...rest } = options;
-
+  const { body, headers, ...rest } = options;
   const finalHeaders = new Headers(headers);
   let finalBody: BodyInit | undefined;
 
-  if (body !== undefined) {
-    if (isFormData(body) || body instanceof Blob || body instanceof ArrayBuffer) {
-      finalBody = body as BodyInit;
-      // Let the browser set multipart boundary for FormData.
-    } else if (json) {
-      finalHeaders.set("Content-Type", "application/json");
-      finalBody = JSON.stringify(body);
-    } else {
-      finalBody = body as BodyInit;
-    }
+  if (body instanceof FormData) {
+    finalBody = body;
+  } else if (body !== undefined) {
+    finalHeaders.set("Content-Type", "application/json");
+    finalBody = JSON.stringify(body);
   }
 
-  if (!finalHeaders.has("Accept")) {
-    finalHeaders.set("Accept", "application/json");
-  }
-
-  const res = await fetch(buildUrl(path), {
+  const res = await fetch(`${env.apiUrl}${path}`, {
     ...rest,
     headers: finalHeaders,
     body: finalBody,
     credentials: "include",
   });
 
-  const data = await parseResponse(res);
+  const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    const message =
-      (data && typeof data === "object" && ("message" in data || "error" in data)
-        ? String((data as ApiErrorShape).message || (data as ApiErrorShape).error)
-        : null) || `Request failed (${res.status})`;
+    const message = (data as ApiErrorShape | null)?.message ?? `Request failed (${res.status})`;
     throw new ApiError(message, res.status, data);
   }
 
@@ -97,37 +57,38 @@ export const api = {
     apiRequest<T>(path, { ...options, method: "DELETE" }),
 };
 
-/**
- * Endpoint constants. Keep all API paths here so they are easy to adjust
- * when backend routes evolve.
- *
- * NOTE: As of this phase the backend only exposes /api/health and Better Auth
- * at /api/auth/*. Business endpoints below are planned names; confirm against
- * the server when those routes are implemented.
- */
 export const endpoints = {
   health: "/api/health",
-  // Better Auth is handled by the auth client ( /api/auth/* on the server )
   products: {
     list: "/api/products",
+    featured: "/api/products/featured",
+    trending: "/api/products/trending",
+    recent: "/api/products/recent",
+    creators: "/api/products/creators",
     detail: (id: string) => `/api/products/${id}`,
-    mine: "/api/products/mine",
+    mine: "/api/products/seller/mine",
     create: "/api/products",
-    update: (id: string) => `/api/products/${id}`,
-    remove: (id: string) => `/api/products/${id}`,
+    update: (id: string) => `/api/products/seller/${id}`,
+    remove: (id: string) => `/api/products/seller/${id}`,
   },
   categories: {
     list: "/api/categories",
   },
   orders: {
-    list: "/api/orders",
-    mine: "/api/orders/mine",
-    detail: (id: string) => `/api/orders/${id}`,
-    create: "/api/orders",
+    list: "/api/orders/admin/all",
+    mine: "/api/orders/my",
+    detail: (id: string) => `/api/orders/my/${id}`,
+    create: "/api/orders/checkout",
+    verify: "/api/orders/verify",
+    downloads: "/api/orders/downloads",
+    download: (productId: string) => `/api/orders/download/${productId}`,
   },
   reviews: {
+    latest: "/api/reviews/latest",
     byProduct: (productId: string) => `/api/reviews/product/${productId}`,
-    create: "/api/reviews",
+    create: (productId: string) => `/api/reviews/product/${productId}`,
+    mine: "/api/reviews/my",
+    byId: (id: string) => `/api/reviews/${id}`,
   },
   users: {
     me: "/api/users/me",
@@ -135,9 +96,11 @@ export const endpoints = {
     byId: (id: string) => `/api/users/${id}`,
   },
   admin: {
-    stats: "/api/admin/stats",
+    stats: "/api/dashboard/admin",
   },
   seller: {
-    stats: "/api/seller/stats",
+    stats: "/api/dashboard/seller",
+    apply: "/api/sellers/apply",
+    application: "/api/sellers/application",
   },
 } as const;

@@ -1,6 +1,6 @@
 export type Role = "admin" | "seller" | "buyer";
 
-export type UserStatus = "active" | "blocked" | string;
+export type UserStatus = "active" | "blocked";
 
 export interface AuthUser {
   id: string;
@@ -34,16 +34,13 @@ export interface SessionPayload {
 export interface ApiErrorShape {
   success?: false;
   message?: string;
-  error?: string;
-  errors?: unknown;
+  details?: unknown;
 }
 
 export interface ApiResponse<T> {
-  success?: boolean;
+  success: boolean;
   message?: string;
-  data?: T;
-  // Some APIs return the payload at top-level; keep index signature for flexibility.
-  [key: string]: unknown;
+  data: T;
 }
 
 export interface PaginatedMeta {
@@ -53,79 +50,85 @@ export interface PaginatedMeta {
   totalPages: number;
 }
 
-export interface PaginatedResponse<T> {
-  success?: boolean;
-  message?: string;
-  data: T[];
-  meta?: PaginatedMeta;
-  pagination?: PaginatedMeta;
-}
-
-export type ProductStatus = "draft" | "pending" | "approved" | "rejected" | string;
+export type ProductStatus = "pending" | "approved" | "rejected" | "archived";
 
 export interface Product {
-  _id: string;
-  id?: string;
-  title: string;
-  slug?: string;
-  description?: string;
-  shortDescription?: string;
+  id: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  shortDescription: string;
+  description: string;
+  thumbnail: string;
+  previewImages: string[];
+  fileType: string;
+  fileSize: number;
   price: number;
-  discountPrice?: number;
-  thumbnail?: string;
-  images?: string[];
-  category?: string;
-  tags?: string[];
-  fileUrl?: string;
-  sellerId?: string;
-  seller?: Pick<AuthUser, "id" | "name" | "image"> & { _id?: string };
-  status?: ProductStatus;
-  isFeatured?: boolean;
-  averageRating?: number;
-  totalReviews?: number;
-  salesCount?: number;
-  createdAt?: string;
-  updatedAt?: string;
-  [key: string]: unknown;
+  discountPrice: number | null;
+  tags: string[];
+  sellerId: string;
+  sellerName: string;
+  sellerImage: string;
+  status: ProductStatus;
+  rejectionReason: string;
+  totalSales: number;
+  rating: number;
+  reviewCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductList {
+  products: Product[];
+  pagination: PaginatedMeta;
 }
 
 export interface Category {
-  _id: string;
+  id: string;
   name: string;
-  slug?: string;
-  icon?: string;
+  slug: string;
   description?: string;
+  image?: string;
+}
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  thumbnail: string;
+  sellerId: string;
+  sellerName: string;
+  price: number;
+  finalPrice: number;
+  quantity: number;
 }
 
 export interface Order {
-  _id: string;
-  buyerId?: string;
-  sellerId?: string;
-  items?: Array<{
-    productId: string;
-    title?: string;
-    price?: number;
-    quantity?: number;
-    thumbnail?: string;
-  }>;
-  totalAmount?: number;
-  status?: string;
-  paymentStatus?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  [key: string]: unknown;
+  id: string;
+  orderId: string;
+  items: OrderItem[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  orderStatus: "pending" | "completed" | "failed" | "cancelled";
+  payment: {
+    gateway: string;
+    status: "pending" | "paid" | "failed" | "cancelled";
+    transactionId: string;
+  };
+  createdAt: string;
 }
 
 export interface Review {
-  _id: string;
+  id: string;
   productId: string;
-  userId: string;
-  user?: Pick<AuthUser, "id" | "name" | "image">;
+  productName: string;
+  buyerName: string;
+  buyerImage: string;
   rating: number;
-  comment?: string;
-  createdAt?: string;
+  comment: string;
+  createdAt: string;
 }
 
 export interface DashboardStats {
-  [key: string]: number | string | undefined;
+  [key: string]: unknown;
 }
