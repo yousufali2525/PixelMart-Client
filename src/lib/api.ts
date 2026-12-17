@@ -139,6 +139,11 @@ export const endpoints = {
     all: "/api/reviews",
   },
 
+  sellers: {
+    byId: (id: string) => `/api/sellers/${encodeURIComponent(id)}`,
+    products: (id: string) => `/api/sellers/${encodeURIComponent(id)}/products`,
+  },
+
   users: {
     me: "/api/users/me",
     list: "/api/users",

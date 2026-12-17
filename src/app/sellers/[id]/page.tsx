@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, endpoints } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function SellerProfilePage() {
@@ -14,7 +14,7 @@ export default function SellerProfilePage() {
 
   useEffect(() => {
     let active = true;
-    api.get(`/api/sellers/${encodeURIComponent(params.id)}`)
+    api.get(endpoints.sellers.byId(params.id))
       .then((response) => {
         const result = response as Record<string, unknown>;
         const data = (result.data ?? response) as Record<string, unknown>;
