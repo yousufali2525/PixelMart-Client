@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
-import { useCallback, useEffect, useState, FormEvent } from "react";
-import { api } from "@/lib/api";
-import { useAuthContext } from "@/components/providers/AuthProvider";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { Star } from "lucide-react";
 import { toast } from "sonner";
+import { api, endpoints } from "@/lib/api";
+import { useAuthContext } from "@/components/providers/AuthProvider";
 
 type Review = {
   id: string;
@@ -15,11 +16,24 @@ type Review = {
   comment: string;
   createdAt?: string;
   updatedAt?: string;
+  isMine?: boolean;
 };
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <div className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((value) => (
+        <Star
+          key={value}
+          className={`size-4 ${value <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function ReviewPanel({ productId }: { productId: string }) {
   const { user, isAuthenticated, role, isLoading: authLoading } = useAuthContext();
-
   const [reviews, setReviews] = useState<Review[]>([]);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
@@ -29,27 +43,17 @@ export default function ReviewPanel({ productId }: { productId: string }) {
 
   const load = useCallback(async () => {
     setFetching(true);
-
     try {
-      const response: any = await api.get(
-        `/api/reviews/product/${productId}`
-      );
-
+      const response = await api.get<{ data?: Review[] | { reviews?: Review[] } }>(endpoints.reviews.byProduct(productId));
       const data = response?.data;
-      const list = Array.isArray(data)
-        ? data
-        : data?.reviews ?? [];
+      const list = Array.isArray(data) ? data : data?.reviews ?? [];
 
       let ownReviews: Review[] = [];
-
       if (isAuthenticated && role === "buyer") {
         try {
-          const mine: any = await api.get("/api/reviews/my");
+          const mine = await api.get<{ data?: Review[] | { reviews?: Review[] } }>(endpoints.reviews.mine);
           const mineData = mine?.data;
-
-          ownReviews = Array.isArray(mineData)
-            ? mineData
-            : mineData?.reviews ?? [];
+          ownReviews = Array.isArray(mineData) ? mineData : mineData?.reviews ?? [];
         } catch {
           ownReviews = [];
         }
@@ -57,26 +61,26 @@ export default function ReviewPanel({ productId }: { productId: string }) {
 
       const ownIds = new Set(
         ownReviews
-          .filter((review: Review) => String(review.productId) === productId)
-          .map((review: Review) => String(review.id))
+          .filter((review) => String(review.productId) === productId)
+          .map((review) => String(review.id))
       );
 
       setReviews(
-        list.map((review: Review) => ({
+        list.map((review) => ({
           ...review,
-          isMine: ownIds.has(String(review.id)),
+          isMine: ownIds.has(String(review.id)) || (user?.id ? review.buyerId === user.id : false),
         }))
       );
-    } catch (error: any) {
-      toast.error(error.message || "Unable to load reviews");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to load reviews");
       setReviews([]);
     } finally {
       setFetching(false);
     }
-  }, [productId, isAuthenticated, role]);
+  }, [productId, isAuthenticated, role, user?.id]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   function resetForm() {
@@ -89,69 +93,52 @@ export default function ReviewPanel({ productId }: { productId: string }) {
     setEditingId(review.id);
     setRating(review.rating);
     setComment(review.comment);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
     if (!isAuthenticated || role !== "buyer") {
       toast.error("Only logged-in buyers can submit reviews");
       return;
     }
-
     if (comment.trim().length < 5 || comment.trim().length > 1000) {
       toast.error("Comment must be between 5 and 1000 characters");
       return;
     }
-
     setLoading(true);
-
     try {
       if (editingId) {
-        await api.patch(`/api/reviews/${editingId}`, {
+        await api.patch(endpoints.reviews.byId(editingId), {
           rating,
           comment: comment.trim(),
         });
-
         toast.success("Review updated successfully");
       } else {
-        await api.post(`/api/reviews/product/${productId}`, {
+        await api.post(endpoints.reviews.create(productId), {
           rating,
           comment: comment.trim(),
         });
-
         toast.success("Review submitted successfully");
       }
-
       resetForm();
       await load();
-    } catch (error: any) {
-      toast.error(error.message || "Unable to save review");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to save review");
     } finally {
       setLoading(false);
     }
   }
 
   async function deleteReview(id: string) {
-    if (!confirm("Are you sure you want to delete your review?")) {
-      return;
-    }
-
+    if (!confirm("Are you sure you want to delete your review?")) return;
     setLoading(true);
-
     try {
-      await api.delete(`/api/reviews/${id}`);
-
+      await api.delete(endpoints.reviews.byId(id));
       toast.success("Review deleted successfully");
-
-      if (editingId === id) {
-        resetForm();
-      }
-
+      if (editingId === id) resetForm();
       await load();
-    } catch (error: any) {
-      toast.error(error.message || "Unable to delete review");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to delete review");
     } finally {
       setLoading(false);
     }
@@ -160,33 +147,19 @@ export default function ReviewPanel({ productId }: { productId: string }) {
   return (
     <section className="mt-12 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">Customer Reviews</h2>
-
-        <button
-          type="button"
-          onClick={load}
-          disabled={fetching}
-          className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
-        >
-          {fetching ? "Loading..." : "Refresh Reviews"}
-        </button>
+        <div>
+          <h2 className="text-2xl font-bold font-heading">Customer Reviews</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Verified buyer feedback for this product.</p>
+        </div>
       </div>
 
       {isAuthenticated && role === "buyer" && (
-        <form
-          onSubmit={submit}
-          className="space-y-4 rounded-xl border bg-card p-5"
-        >
-          <h3 className="font-semibold">
-            {editingId ? "Edit Your Review" : "Write a Review"}
-          </h3>
-
+        <form onSubmit={submit} className="space-y-4 rounded-xl border bg-card p-5">
+          <h3 className="font-semibold">{editingId ? "Edit Your Review" : "Write a Review"}</h3>
           <div className="space-y-2">
-            <label className="block text-sm font-medium">
-              Your Rating
-            </label>
-
+            <label className="block text-sm font-medium" htmlFor="review-rating">Your Rating</label>
             <select
+              id="review-rating"
               value={rating}
               onChange={(e) => setRating(Number(e.target.value))}
               className="w-full rounded-lg border bg-background p-3 md:w-auto"
@@ -194,146 +167,87 @@ export default function ReviewPanel({ productId }: { productId: string }) {
             >
               {[5, 4, 3, 2, 1].map((number) => (
                 <option key={number} value={number}>
-                  {number} / 5 stars
+                  {number} / 5
                 </option>
               ))}
             </select>
           </div>
-
           <div className="space-y-2">
-            <label className="block text-sm font-medium">
-              Your Comment
-            </label>
-
+            <label className="block text-sm font-medium" htmlFor="review-comment">Your Comment</label>
             <textarea
+              id="review-comment"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               minLength={5}
               maxLength={1000}
               required
-              placeholder="Share your experience (5-1000 characters)"
+              placeholder="Share your experience with this product"
               className="min-h-28 w-full rounded-lg border bg-background p-3"
               disabled={loading}
             />
-
-            <p className="text-right text-xs text-muted-foreground">
-              {comment.length}/1000 characters
-            </p>
+            <p className="text-right text-xs text-muted-foreground">{comment.length}/1000 characters</p>
           </div>
-
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"
               disabled={loading || authLoading}
               className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {loading
-                ? "Saving..."
-                : editingId
-                  ? "Update Review"
-                  : "Submit Review"}
+              {loading ? "Saving..." : editingId ? "Update Review" : "Submit Review"}
             </button>
-
             {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                disabled={loading}
-                className="rounded-lg border px-5 py-3"
-              >
+              <button type="button" onClick={resetForm} disabled={loading} className="rounded-lg border px-5 py-3">
                 Cancel Edit
               </button>
             )}
           </div>
-
-          <p className="text-xs text-muted-foreground">
-            Reviews are available only after purchasing the product.
-          </p>
+          <p className="text-xs text-muted-foreground">Reviews are available only after purchasing the product.</p>
         </form>
       )}
 
       {!authLoading && !isAuthenticated && (
-        <p className="rounded-lg border p-4 text-sm text-muted-foreground">
-          Please login as a buyer to write a review.
-        </p>
+        <p className="rounded-lg border p-4 text-sm text-muted-foreground">Please log in as a buyer to write a review.</p>
       )}
 
       {isAuthenticated && role !== "buyer" && (
-        <p className="rounded-lg border p-4 text-sm text-muted-foreground">
-          Only buyers can write reviews.
-        </p>
+        <p className="rounded-lg border p-4 text-sm text-muted-foreground">Only buyer accounts can write reviews.</p>
       )}
 
       {fetching ? (
-        <p className="py-6 text-center text-muted-foreground">
-          Loading reviews...
-        </p>
+        <p className="py-6 text-center text-muted-foreground">Loading reviews...</p>
       ) : reviews.length === 0 ? (
-        <p className="rounded-xl border p-6 text-center text-muted-foreground">
-          No reviews yet. Be the first to review this product!
-        </p>
+        <p className="rounded-xl border p-6 text-center text-muted-foreground">No reviews yet. Be the first to review this product.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {reviews.map((review) => {
-            const isMine = Boolean(
-              (review as any).isMine ||
-              (user?.id && review.buyerId === user.id)
-            );
-
+            const isMine = Boolean(review.isMine || (user?.id && review.buyerId === user.id));
             return (
-              <article
-                key={review.id}
-                className="rounded-xl border bg-card p-5"
-              >
+              <article key={review.id} className="rounded-xl border bg-card p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold">
-                      {review.buyerName || "Buyer"}
-                    </p>
-
-                    <p className="mt-1 text-sm text-amber-500">
-                      {"★".repeat(Math.max(0, Math.min(5, review.rating)))}
-                      {"☆".repeat(5 - Math.max(0, Math.min(5, review.rating)))}
-                      <span className="ml-2 text-muted-foreground">
-                        {review.rating}/5
-                      </span>
-                    </p>
+                    <p className="font-semibold">{review.buyerName || "Buyer"}</p>
+                    <div className="mt-1 flex items-center gap-2">
+                      <Stars rating={Math.max(0, Math.min(5, review.rating))} />
+                      <span className="text-sm text-muted-foreground">{review.rating}/5</span>
+                    </div>
                   </div>
-
-                  {isMine && (
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                      Your Review
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700">Verified purchase</span>
+                    {isMine && (
+                      <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Your Review</span>
+                    )}
+                  </div>
                 </div>
-
-                <p className="mt-4 whitespace-pre-wrap text-sm text-muted-foreground">
-                  {review.comment}
-                </p>
-
+                <p className="mt-4 whitespace-pre-wrap text-sm text-muted-foreground">{review.comment}</p>
                 {review.createdAt && (
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {new Date(review.createdAt).toLocaleDateString()}
-                  </p>
+                  <p className="mt-3 text-xs text-muted-foreground">{new Date(review.createdAt).toLocaleDateString()}</p>
                 )}
-
                 {isMine && (
                   <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(review)}
-                      disabled={loading}
-                      className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
-                    >
+                    <button type="button" onClick={() => startEdit(review)} disabled={loading} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">
                       Edit
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => deleteReview(review.id)}
-                      disabled={loading}
-                      className="rounded-lg border px-4 py-2 text-sm text-red-500 disabled:opacity-50"
-                    >
+                    <button type="button" onClick={() => deleteReview(review.id)} disabled={loading} className="rounded-lg border px-4 py-2 text-sm text-destructive disabled:opacity-50">
                       Delete
                     </button>
                   </div>
