@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Logo } from "./Logo";
 import { env } from "@/lib/env";
 
@@ -24,10 +24,26 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
+function GitHubIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+    </svg>
+  );
+}
+
+function LinkedInIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M20.45 2H3.55C2.69 2 2 2.69 2 3.55v16.9c0 .86.69 1.55 1.55 1.55h16.9c.86 0 1.55-.69 1.55-1.55V3.55c0-.86-.69-1.55-1.55-1.55ZM8 18.75H5.2V9.6H8v9.15ZM6.6 8.35a1.62 1.62 0 1 1 0-3.25 1.62 1.62 0 0 1 0 3.25ZM18.8 18.75H16v-4.44c0-1.06-.02-2.43-1.48-2.43-1.49 0-1.72 1.16-1.72 2.35v4.52H10V9.6h2.68v1.25h.04c.37-.7 1.28-1.44 2.63-1.44 2.82 0 3.45 1.85 3.45 4.26v5.08Z" />
+    </svg>
+  );
+}
+
 const socials = [
   { href: "https://x.com", label: "X", icon: XIcon },
-  { href: "https://github.com", label: "GitHub", icon: Github },
-  { href: "https://www.linkedin.com", label: "LinkedIn", icon: Linkedin },
+  { href: "https://github.com", label: "GitHub", icon: GitHubIcon },
+  { href: "https://www.linkedin.com", label: "LinkedIn", icon: LinkedInIcon },
 ];
 
 export function Footer() {

@@ -102,7 +102,7 @@ export default function ProductDetailsPage() {
             <Link href={`/sellers/${product.sellerId}`} className="font-semibold text-foreground underline underline-offset-4">
               {product.sellerName}
             </Link>
-            {" · "}Rating {product.rating.toFixed(1)}/5 ({product.reviewCount} reviews)
+            {" - "}Rating {product.rating.toFixed(1)}/5 ({product.reviewCount} reviews)
           </p>
 
           <div className="mt-5 flex items-baseline gap-3">
