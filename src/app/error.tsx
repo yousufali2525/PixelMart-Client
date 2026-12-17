@@ -13,8 +13,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log for debugging; avoid crashing the UI.
-    console.error("Application error:", error);
+    console.error(error);
   }, [error]);
 
   return (
