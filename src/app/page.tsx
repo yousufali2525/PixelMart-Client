@@ -1,95 +1,146 @@
-import Link from "next/link";
-import { ArrowRight, Sparkles, ShieldCheck, Store } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/shared/Logo";
+"use client";
 
-const highlights = [
-  {
-    icon: Store,
-    title: "Multi-vendor marketplace",
-    description: "A dedicated space for creators to sell premium digital products.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Trusted & secure",
-    description: "Role-based access, protected accounts, and safe checkout flows.",
-  },
-  {
-    icon: Sparkles,
-    title: "Built for digital goods",
-    description: "Discover assets, tools, and downloads crafted by real creators.",
-  },
+import Link from "next/link";
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { ProductCard } from "@/components/shared/ProductCard";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { api, endpoints } from "@/lib/api";
+import type { ApiResponse, Product, Review } from "@/types";
+
+type Creator = { sellerId: string; name: string; image: string; productCount: number };
+
+const assetTypes = ["Website templates", "UI kits", "Source code", "Graphics", "E-books", "Presentations"];
+
+const reasons = [
+  ["Secure payments", "Every payment is verified on our server."],
+  ["Instant downloads", "Get your files right after purchase."],
+  ["Creator tools", "Sellers can track sales and earnings."],
+  ["Clear details", "See file type, size and reviews before buying."],
 ];
 
-export default function Home() {
+function useData<T>(path: string) {
+  const [data, setData] = useState<T>();
+  useEffect(() => {
+    api.get<ApiResponse<T>>(path).then((res) => setData(res.data)).catch(() => setData(undefined));
+  }, [path]);
+  return data;
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="relative flex min-h-screen flex-1 flex-col overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,oklch(0.56_0.14_182/0.18),transparent)]" />
-      <div className="absolute inset-0 -z-10 bg-grid-pattern opacity-40" />
+    <motion.section
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="mx-auto max-w-6xl px-4 py-12"
+    >
+      <h2 className="mb-6 font-heading text-2xl font-bold">{title}</h2>
+      {children}
+    </motion.section>
+  );
+}
 
-      <header className="container-page flex h-20 items-center justify-between">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" render={<Link href="/login" />}>
-            Sign in
-          </Button>
-          <Button render={<Link href="/register" />}>
-            Get started
-          </Button>
+function ProductSection({ title, path }: { title: string; path: string }) {
+  const products = useData<Product[]>(path);
+  return (
+    <Section title={title}>
+      {products?.length ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product) => (
+            <motion.div key={product.id} whileHover={{ y: -4 }}>
+              <ProductCard product={product} />
+            </motion.div>
+          ))}
         </div>
-      </header>
+      ) : (
+        <p className="text-muted-foreground">No products to show yet.</p>
+      )}
+    </Section>
+  );
+}
 
-      <section className="container-page flex flex-1 flex-col items-center justify-center py-16 text-center sm:py-24">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          The marketplace for digital creators
+export default function HomePage() {
+  const creators = useData<Creator[]>(endpoints.products.creators);
+  const reviews = useData<Review[]>(endpoints.reviews.latest);
+
+  return (
+    <>
+      <div className="bg-primary text-primary-foreground">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2">
+          <div>
+            <h1 className="font-heading text-4xl font-bold md:text-5xl">
+              Digital products from independent creators
+            </h1>
+            <form action="/explore" className="mt-6 flex gap-2">
+              <Input
+                name="search"
+                aria-label="Search products"
+                placeholder="Search by name, creator or type"
+                className="bg-background text-foreground"
+              />
+              <Button type="submit" variant="secondary">Search</Button>
+            </form>
+            <Link href="/explore" className={`${buttonVariants({ variant: "secondary" })} mt-4`}>
+              Explore Products
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-3">
+            {assetTypes.map((type) => (
+              <li key={type} className="flex aspect-[5/3] items-end rounded-xl bg-background p-3 font-semibold text-foreground">
+                {type}
+              </li>
+            ))}
+          </ul>
         </div>
+      </div>
 
-        <h1 className="mt-6 max-w-4xl font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl text-balance">
-          Sell and discover{" "}
-          <span className="text-primary">digital products</span> that actually ship.
-        </h1>
+      <ProductSection title="Featured products" path={endpoints.products.featured} />
+      <ProductSection title="Trending products" path={endpoints.products.trending} />
+      <ProductSection title="Recently added" path={endpoints.products.recent} />
 
-        <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-          PixelMart connects creators and buyers in a modern marketplace for templates, assets, tools,
-          and downloads. Built for speed, trust, and a smooth buying experience.
-        </p>
-
-        <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
-          <Button size="lg" className="min-w-44" render={<Link href="/products" />}>
-            Browse marketplace
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <Button size="lg" variant="outline" className="min-w-44" render={<Link href="/register" />}>
-            Become a seller
-          </Button>
+      <Section title="Featured creators">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
+          {creators?.map((creator) => (
+            <div key={creator.sellerId} className="text-center">
+              {creator.image && (
+                <img src={creator.image} alt={creator.name} className="mx-auto size-20 rounded-full object-cover" />
+              )}
+              <p className="mt-2 font-semibold">{creator.name}</p>
+              <p className="text-sm text-muted-foreground">{creator.productCount} products</p>
+            </div>
+          ))}
         </div>
+      </Section>
 
-        <div className="mt-16 grid w-full max-w-5xl gap-4 text-left sm:grid-cols-3">
-          {highlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-border/80 bg-card/80 p-6 shadow-sm backdrop-blur-sm"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h2 className="font-heading text-base font-semibold text-foreground">{item.title}</h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
-              </div>
-            );
-          })}
+      <Section title="Why choose PixelMart">
+        <div className="grid gap-4 md:grid-cols-4">
+          {reasons.map(([title, text]) => (
+            <div key={title} className="rounded-xl border p-5">
+              <h3 className="font-semibold">{title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{text}</p>
+            </div>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      <footer className="container-page border-t border-border/70 py-8">
-        <div className="flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} PixelMart. All rights reserved.</p>
-          <p className="text-xs">Phase 0 foundation — UI &amp; marketplace features coming next.</p>
+      <Section title="Customer reviews">
+        <div className="grid gap-4 md:grid-cols-2">
+          {reviews?.map((review) => (
+            <blockquote key={review.id} className="rounded-xl bg-muted p-5">
+              <p>{review.comment}</p>
+              <footer className="mt-3 text-sm text-muted-foreground">
+                {review.buyerName}, {review.rating}/5 for {review.productName}
+              </footer>
+            </blockquote>
+          ))}
         </div>
-      </footer>
-    </main>
+      </Section>
+
+      <Section title="Sell your work">
+        <Link href="/become-seller" className={buttonVariants()}>Become a Seller</Link>
+      </Section>
+    </>
   );
 }
