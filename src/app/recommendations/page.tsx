@@ -1,8 +1,12 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { motion } from "motion/react";
+import { AlertCircle, Loader2, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { api, endpoints } from "@/lib/api";
 
 type Recommendation = {
   id: string;
@@ -26,32 +30,28 @@ export default function RecommendationsPage() {
 
   async function search(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    if (query.trim().length < 3 || query.trim().length > 300) {
-      setError("Please enter between 3 and 300 characters.");
+    const value = query.trim();
+    if (value.length < 3 || value.length > 300) {
+      setError("Please describe what you need in 3 to 300 characters.");
       return;
     }
-
     setLoading(true);
     setError("");
     setSearched(true);
     setItems([]);
     setSummary("");
-
     try {
-      const response: any = await api.post("/api/ai/recommend", {
-        query: query.trim(),
-      });
-
+      const response = await api.post<{ data?: { summary?: string; recommendations?: Recommendation[] } }>(
+        endpoints.ai.recommend,
+        { query: value }
+      );
       const data = response?.data ?? {};
       setSummary(data.summary ?? "");
-      setItems(
-        Array.isArray(data.recommendations)
-          ? data.recommendations
-          : []
-      );
-    } catch (err: any) {
-      setError(err.message ?? "Unable to get recommendations.");
+      setItems(Array.isArray(data.recommendations) ? data.recommendations : []);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unable to get recommendations.";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -60,14 +60,10 @@ export default function RecommendationsPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
       <div className="mx-auto max-w-3xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-          Smart Shopping
-        </p>
-        <h1 className="mt-3 text-3xl font-bold md:text-5xl">
-          AI Product Recommendations
-        </h1>
+        <p className="text-sm font-semibold uppercase tracking-widest text-primary">Smart Shopping</p>
+        <h1 className="mt-3 font-heading text-3xl font-bold md:text-5xl">AI Product Recommendations</h1>
         <p className="mt-3 text-muted-foreground">
-          Describe what you need and let AI find matching digital products.
+          Describe what you need and let our AI find matching digital products from the marketplace.
         </p>
       </div>
 
@@ -78,76 +74,73 @@ export default function RecommendationsPage() {
           minLength={3}
           maxLength={300}
           required
-          placeholder="Example: Modern portfolio website template"
-          className="min-w-0 flex-1 rounded-xl border bg-background p-4"
+          aria-label="Describe what you need"
+          placeholder="Example: modern portfolio website template"
+          className="min-w-0 flex-1 rounded-xl border bg-background p-4 text-sm"
         />
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-xl bg-primary px-7 py-4 font-semibold text-primary-foreground disabled:opacity-50"
-        >
+        <Button type="submit" size="lg" disabled={loading} className="shrink-0">
+          {loading ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
           {loading ? "Finding..." : "Recommend"}
-        </button>
+        </Button>
       </form>
 
       {error && (
-        <p className="mx-auto mt-5 max-w-3xl text-center text-red-500">
-          {error}
-        </p>
-      )}
-
-      {summary && (
-        <div className="mx-auto mt-8 max-w-3xl rounded-xl border p-5">
-          <h2 className="font-bold">AI Summary</h2>
-          <p className="mt-2 text-muted-foreground">{summary}</p>
+        <div className="mx-auto mt-6 flex max-w-3xl items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
+          <AlertCircle className="size-5 shrink-0" />
+          <div>
+            <p className="font-medium">We could not complete your request</p>
+            <p className="mt-1">{error}</p>
+          </div>
         </div>
       )}
 
       {loading && (
-        <p className="mt-10 text-center text-muted-foreground">
-          AI is finding products for you...
-        </p>
+        <div className="mt-10 flex flex-col items-center gap-3 text-muted-foreground" role="status">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p>AI is finding products for you...</p>
+        </div>
+      )}
+
+      {summary && !loading && (
+        <div className="mx-auto mt-8 max-w-3xl rounded-xl border bg-muted/20 p-5">
+          <h2 className="font-semibold">AI Summary</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{summary}</p>
+        </div>
       )}
 
       {!loading && items.length > 0 && (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((product) => (
-            <article key={product.id} className="overflow-hidden rounded-xl border">
+            <motion.article
+              key={product.id}
+              whileHover={{ y: -4 }}
+              className="flex h-full flex-col overflow-hidden rounded-xl border bg-card"
+            >
               {product.thumbnail && (
-                <img
-                  src={product.thumbnail}
-                  alt={product.name}
-                  className="aspect-video w-full object-cover"
-                />
+                <img src={product.thumbnail} alt={product.name} className="aspect-video w-full bg-muted object-cover" />
               )}
-              <div className="p-5">
-                <p className="text-xs text-primary">{product.categoryName}</p>
+              <div className="flex flex-1 flex-col p-5">
+                {product.categoryName && <p className="text-xs font-medium text-primary">{product.categoryName}</p>}
                 <h2 className="mt-2 text-lg font-bold">{product.name}</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {product.reason}
-                </p>
-                <p className="mt-3 font-bold">
-                  ${product.discountPrice ?? product.price}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Rating: {product.rating ?? 0}/5
-                </p>
+                <p className="mt-2 flex-1 text-sm text-muted-foreground">{product.reason ?? "Recommended for you"}</p>
+                <p className="mt-3 font-bold">${(product.discountPrice ?? product.price).toFixed(2)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">Rating: {(product.rating ?? 0).toFixed(1)}/5</p>
                 <Link
                   href={`/products/${product.id}`}
-                  className="mt-4 inline-block rounded-lg bg-primary px-5 py-2 text-primary-foreground"
+                  className="mt-4 inline-flex justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
                 >
                   View Product
                 </Link>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}
 
       {!loading && searched && items.length === 0 && !error && (
-        <p className="mt-10 text-center text-muted-foreground">
-          {summary || "No matching products found. Try another description."}
-        </p>
+        <div className="mx-auto mt-10 max-w-3xl rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+          {summary || "No matching products found. Try describing your needs differently."}
+        </div>
       )}
     </main>
   );

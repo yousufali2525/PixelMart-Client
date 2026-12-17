@@ -148,4 +148,8 @@ export const endpoints = {
     apply: "/api/sellers/apply",
     application: "/api/sellers/application",
   },
+
+  ai: {
+    recommend: "/api/ai/recommend",
+  },
 } as const;
