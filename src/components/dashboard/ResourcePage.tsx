@@ -1,0 +1,117 @@
+﻿"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { RefreshCw, ArrowLeft, AlertCircle } from "lucide-react";
+import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+type Props = {
+  title: string;
+  endpoint: string;
+  description?: string;
+};
+
+function extractRows(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (!value || typeof value !== "object") return [];
+  const obj = value as Record<string, unknown>;
+
+  for (const key of ["data", "items", "orders", "products", "users", "applications", "sales", "reviews"]) {
+    if (Array.isArray(obj[key])) return obj[key] as unknown[];
+  }
+
+  for (const key of ["data", "result", "results"]) {
+    if (obj[key] && typeof obj[key] === "object") {
+      const nested = extractRows(obj[key]);
+      if (nested.length) return nested;
+    }
+  }
+
+  return [value];
+}
+
+function displayValue(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+export default function ResourcePage({ title, endpoint, description }: Props) {
+  const [rows, setRows] = useState<unknown[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await api.get(endpoint);
+      setRows(extractRows(response));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load information.");
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [endpoint]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Link href="/dashboard" className="mb-3 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
+            <ArrowLeft size={16} /> Dashboard
+          </Link>
+          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{description ?? "Information from your PixelMart account."}</p>
+        </div>
+        <Button onClick={() => void load()} disabled={loading} variant="outline">
+          <RefreshCw size={16} className={loading ? "mr-2 animate-spin" : "mr-2"} />
+          Refresh
+        </Button>
+      </div>
+
+      {loading ? (
+        <Card><CardContent className="p-8 text-center text-muted-foreground">Loading...</CardContent></Card>
+      ) : error ? (
+        <Card><CardContent className="flex items-center gap-3 p-6 text-destructive">
+          <AlertCircle size={20} /> {error}
+        </CardContent></Card>
+      ) : rows.length === 0 ? (
+        <Card><CardContent className="p-10 text-center text-muted-foreground">No information found yet.</CardContent></Card>
+      ) : (
+        <div className="grid gap-4">
+          {rows.map((row, index) => {
+            const item = row && typeof row === "object" ? row as Record<string, unknown> : { value: row };
+            const entries = Object.entries(item).filter(([key]) => !key.startsWith("_"));
+            return (
+              <Card key={String(item.id ?? item._id ?? index)}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">
+                    {displayValue(item.name ?? item.title ?? item.orderId ?? item.storeName ?? `Record ${index + 1}`)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {entries.map(([key, value]) => (
+                      <div key={key} className="min-w-0 rounded-lg bg-muted/40 p-3">
+                        <p className="mb-1 text-xs capitalize text-muted-foreground">{key.replace(/([A-Z])/g, " $1")}</p>
+                        <p className="break-words text-sm font-medium">{displayValue(value)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </main>
+  );
+}

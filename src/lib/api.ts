@@ -13,11 +13,17 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
+type RequestOptions = Omit<RequestInit, "body"> & {
+  body?: unknown;
+};
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
   const { body, headers, ...rest } = options;
   const finalHeaders = new Headers(headers);
+
   let finalBody: BodyInit | undefined;
 
   if (body instanceof FormData) {
@@ -37,28 +43,58 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    const message = (data as ApiErrorShape | null)?.message ?? `Request failed (${res.status})`;
+    const message =
+      (data as ApiErrorShape | null)?.message ??
+      `Request failed (${res.status})`;
+
     throw new ApiError(message, res.status, data);
   }
 
   return data as T;
 }
 
+async function apiDownload(path: string): Promise<Blob> {
+  const res = await fetch(`${env.apiUrl}${path}`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+
+    throw new ApiError(
+      (data as ApiErrorShape | null)?.message ??
+        `Download failed (${res.status})`,
+      res.status,
+      data
+    );
+  }
+
+  return res.blob();
+}
+
 export const api = {
   get: <T>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "GET" }),
+
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "POST", body }),
+
   put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "PUT", body }),
+
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "PATCH", body }),
+
   delete: <T>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: "DELETE" }),
+
+  download: apiDownload,
 };
 
 export const endpoints = {
   health: "/api/health",
+
   products: {
     list: "/api/products",
     featured: "/api/products/featured",
@@ -71,9 +107,11 @@ export const endpoints = {
     update: (id: string) => `/api/products/seller/${id}`,
     remove: (id: string) => `/api/products/seller/${id}`,
   },
+
   categories: {
     list: "/api/categories",
   },
+
   orders: {
     list: "/api/orders/admin/all",
     mine: "/api/orders/my",
@@ -81,23 +119,30 @@ export const endpoints = {
     create: "/api/orders/checkout",
     verify: "/api/orders/verify",
     downloads: "/api/orders/downloads",
-    download: (productId: string) => `/api/orders/download/${productId}`,
+    download: (productId: string) =>
+      `/api/orders/download/${productId}`,
   },
+
   reviews: {
     latest: "/api/reviews/latest",
-    byProduct: (productId: string) => `/api/reviews/product/${productId}`,
-    create: (productId: string) => `/api/reviews/product/${productId}`,
+    byProduct: (productId: string) =>
+      `/api/reviews/product/${productId}`,
+    create: (productId: string) =>
+      `/api/reviews/product/${productId}`,
     mine: "/api/reviews/my",
     byId: (id: string) => `/api/reviews/${id}`,
   },
+
   users: {
     me: "/api/users/me",
     list: "/api/users",
     byId: (id: string) => `/api/users/${id}`,
   },
+
   admin: {
     stats: "/api/dashboard/admin",
   },
+
   seller: {
     stats: "/api/dashboard/seller",
     apply: "/api/sellers/apply",

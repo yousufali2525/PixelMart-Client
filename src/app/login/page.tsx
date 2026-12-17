@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signIn } from "@/lib/auth-client";
+import { signIn, signOut } from "@/lib/auth-client";
 
 function redirectPath() {
   const path = new URLSearchParams(window.location.search).get("redirect");
@@ -31,9 +31,14 @@ export default function LoginPage() {
         toast.error(error.message ?? "Invalid email or password");
         return;
       }
-      const role = (data?.user as { role?: string } | undefined)?.role ?? "buyer";
+      const user = data?.user as { role?: string; status?: string } | undefined;
+      if (user?.status === "blocked") {
+        await signOut();
+        toast.error("Your account is blocked. Contact support.");
+        return;
+      }
       toast.success("Logged in");
-      router.push(redirectPath() ?? `/dashboard/${role}`);
+      router.push(redirectPath() ?? `/dashboard/${user?.role ?? "buyer"}`);
     } catch {
       toast.error("Cannot reach the server");
     } finally {
@@ -42,7 +47,10 @@ export default function LoginPage() {
   }
 
   async function handleGoogle() {
-    const { error } = await signIn.social({ provider: "google", callbackURL: redirectPath() ?? "/" });
+    const { error } = await signIn.social({
+      provider: "google",
+      callbackURL: redirectPath() ?? "/dashboard",
+    });
     if (error) toast.error(error.message ?? "Google login failed");
   }
 
@@ -59,7 +67,7 @@ export default function LoginPage() {
           <Input id="password" name="password" type="password" required />
         </div>
         <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? "Logging in" : "Log in"}
+          {busy ? "Logging in..." : "Log in"}
         </Button>
       </form>
       <Button variant="outline" className="mt-3 w-full" onClick={handleGoogle}>
