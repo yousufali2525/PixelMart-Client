@@ -8,20 +8,11 @@ import { AuthLoading } from "./AuthLoading";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  /** If provided, the user must have one of these roles. */
   roles?: Role[];
-  /** Where to send unauthenticated users. Defaults to /login. */
   loginPath?: string;
-  /** Custom loading label. */
   loadingLabel?: string;
 }
 
-/**
- * Client-side route guard for protected pages.
- *
- * IMPORTANT: While the session is loading we render a loading state and DO NOT
- * redirect. This prevents logged-in users from being bounced to /login on reload.
- */
 export function ProtectedRoute({
   children,
   roles,
@@ -58,7 +49,6 @@ export function ProtectedRoute({
     }
   }, [isLoading, isAuthenticated, user, isBlocked, role, roles, router, loginPath, redirectTarget]);
 
-  // While loading, or while redirecting, show a stable loading state.
   if (isLoading) {
     return <AuthLoading label={loadingLabel} />;
   }

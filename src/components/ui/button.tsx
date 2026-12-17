@@ -42,11 +42,6 @@ const buttonVariants = cva(
 
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
-    /**
-     * Convenience alias for Radix-style `asChild`.
-     * When true, the single child element is used as the render target.
-     * Prefer Base UI's `render` prop for new code.
-     */
     asChild?: boolean
   }
 
@@ -58,7 +53,6 @@ function Button({
   children,
   ...props
 }: ButtonProps) {
-  // Support Radix-style asChild by mapping to Base UI's render prop.
   const renderProp =
     asChild && React.isValidElement(children)
       ? (children as React.ReactElement)
