@@ -7,14 +7,16 @@ import {
   Activity,
   ArrowRight,
   BarChart3,
-  Box,
   CreditCard,
   Download,
+  MessageSquare,
   Package,
   PlusCircle,
+  Receipt,
   Settings,
   ShoppingBag,
   ShoppingCart,
+  Star,
   Store,
   Users,
 } from "lucide-react";
@@ -23,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuthContext } from "@/components/providers/AuthProvider";
+import { DashboardChart } from "@/components/dashboard/DashboardChart";
 import { api, endpoints } from "@/lib/api";
 import type { ApiResponse } from "@/types";
 
@@ -49,6 +52,7 @@ const configurations: Record<DashboardRole, {
       { label: "Explore Products", description: "Discover digital products.", href: "/explore", icon: ShoppingBag },
       { label: "My Purchases", description: "View your purchased products.", href: "/dashboard/buyer/purchases", icon: Package },
       { label: "Downloads", description: "Access your purchased files.", href: "/dashboard/buyer/downloads", icon: Download },
+      { label: "My Reviews", description: "Manage reviews you have written.", href: "/dashboard/buyer/reviews", icon: Star },
       { label: "Shopping Cart", description: "Continue your shopping.", href: "/cart", icon: ShoppingCart },
     ],
   },
@@ -58,9 +62,11 @@ const configurations: Record<DashboardRole, {
     endpoint: endpoints.seller.stats,
     links: [
       { label: "My Products", description: "Manage your product listings.", href: "/dashboard/seller/products", icon: Package },
-      { label: "Add Product", description: "Publish a new digital product.", href: "/dashboard/seller/products/new", icon: PlusCircle },
+      { label: "Add Product", description: "Publish a new digital product.", href: "/dashboard/seller/products#upload", icon: PlusCircle },
       { label: "Sales", description: "Review your product sales.", href: "/dashboard/seller/sales", icon: BarChart3 },
       { label: "Earnings", description: "Track your seller earnings.", href: "/dashboard/seller/earnings", icon: CreditCard },
+      { label: "Reviews", description: "See feedback on your products.", href: "/dashboard/seller/reviews", icon: Star },
+      { label: "Store Profile", description: "Manage your account profile.", href: "/dashboard/profile", icon: Settings },
     ],
   },
   admin: {
@@ -72,6 +78,8 @@ const configurations: Record<DashboardRole, {
       { label: "Manage Users", description: "View and manage platform users.", href: "/dashboard/admin/users", icon: Users },
       { label: "Seller Applications", description: "Review seller applications.", href: "/dashboard/admin/applications", icon: Store },
       { label: "Orders", description: "Review marketplace orders.", href: "/dashboard/admin/orders", icon: ShoppingBag },
+      { label: "Payments", description: "Review marketplace payments.", href: "/dashboard/admin/payments", icon: Receipt },
+      { label: "Reviews", description: "Moderate marketplace reviews.", href: "/dashboard/admin/reviews", icon: MessageSquare },
     ],
   },
 };
@@ -97,6 +105,7 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
   const config = configurations[role];
 
   const [stats, setStats] = useState<Record<string, unknown> | null>(null);
+  const [chartData, setChartData] = useState<unknown>(null);
   const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
@@ -122,10 +131,16 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
     async function loadStats() {
       try {
         const response = await api.get<ApiResponse<Record<string, unknown>>>(config.endpoint);
-        if (active) setStats(response.data ?? {});
+        if (active) {
+          const payload = response.data ?? {};
+          const statsPayload = (payload.stats ?? payload) as Record<string, unknown>;
+          setStats(statsPayload);
+          setChartData(payload.charts ?? payload.chartData ?? payload.series ?? payload);
+        }
       } catch (error) {
         if (active) {
           setStats(null);
+          setChartData(null);
           toast.error((error as Error).message || "Could not load dashboard statistics");
         }
       } finally {
@@ -205,6 +220,15 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
               Statistics are not available yet. You can still use your dashboard features below.
             </CardContent>
           </Card>
+        )}
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-4 text-xl font-semibold">Activity Overview</h2>
+        {loadingStats ? (
+          <div className="h-80 animate-pulse rounded-xl border bg-muted/40" />
+        ) : (
+          <DashboardChart data={chartData} />
         )}
       </section>
 
