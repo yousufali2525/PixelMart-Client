@@ -103,6 +103,10 @@ export const endpoints = {
     creators: "/api/products/creators",
     detail: (id: string) => `/api/products/${id}`,
     mine: "/api/products/seller/mine",
+    detailForSeller: (id: string) => `/api/products/seller/${id}`,
+    adminAll: "/api/products/admin/all",
+    adminAction: (id: string, action: string) => `/api/products/admin/${id}/${action}`,
+    adminRemove: (id: string) => `/api/products/admin/${id}`,
     create: "/api/products",
     update: (id: string) => `/api/products/seller/${id}`,
     remove: (id: string) => `/api/products/seller/${id}`,
@@ -114,6 +118,7 @@ export const endpoints = {
 
   orders: {
     list: "/api/orders/admin/all",
+    adminAll: "/api/orders/admin/all",
     mine: "/api/orders/my",
     detail: (id: string) => `/api/orders/my/${id}`,
     create: "/api/orders/checkout",
@@ -131,20 +136,30 @@ export const endpoints = {
       `/api/reviews/product/${productId}`,
     mine: "/api/reviews/my",
     byId: (id: string) => `/api/reviews/${id}`,
+    all: "/api/reviews",
   },
 
   users: {
     me: "/api/users/me",
     list: "/api/users",
     byId: (id: string) => `/api/users/${id}`,
+    role: (id: string) => `/api/users/${id}/role`,
+    block: (id: string) => `/api/users/${id}/block`,
+    unblock: (id: string) => `/api/users/${id}/unblock`,
   },
+
+  buyerStats: "/api/dashboard/buyer",
 
   admin: {
     stats: "/api/dashboard/admin",
+    applications: "/api/sellers/applications",
+    applicationAction: (id: string, action: string) => `/api/sellers/applications/${id}/${action}`,
   },
 
   seller: {
     stats: "/api/dashboard/seller",
+    sales: "/api/sellers/sales",
+    earnings: "/api/sellers/earnings",
     apply: "/api/sellers/apply",
     application: "/api/sellers/application",
   },

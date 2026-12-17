@@ -5,7 +5,7 @@ import { RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { api } from "@/lib/api";
+import { api, endpoints } from "@/lib/api";
 
 type Review = {
   id: string;
@@ -40,7 +40,7 @@ export default function AdminReviewsPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await api.get("/api/reviews");
+      const response = await api.get(endpoints.reviews.all);
       setReviews(rowsFrom(response));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load reviews");

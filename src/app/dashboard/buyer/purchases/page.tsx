@@ -63,13 +63,18 @@ export default function PurchasesPage() {
     setError("");
 
     try {
-      const response: any = await api.get(endpoints.orders.mine);
-      const data = response?.data ?? response;
-      const list = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.orders)
-          ? data.orders
-          : [];
+      const response = await api.get<{ data?: { orders?: Order[] } | Order[] }>(endpoints.orders.mine);
+      const payload = (response?.data ?? response) as {
+        data?: Order[] | { orders?: Order[] };
+        orders?: Order[];
+      };
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload.data)
+          ? payload.data
+          : Array.isArray(payload.orders)
+            ? payload.orders
+            : [];
 
       setOrders(list);
     } catch (err) {

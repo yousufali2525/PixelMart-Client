@@ -47,7 +47,7 @@ const configurations: Record<DashboardRole, {
   buyer: {
     title: "Buyer Dashboard",
     description: "Manage your purchases and digital products.",
-    endpoint: "/api/dashboard/buyer",
+    endpoint: endpoints.buyerStats,
     links: [
       { label: "Explore Products", description: "Discover digital products.", href: "/explore", icon: ShoppingBag },
       { label: "My Purchases", description: "View your purchased products.", href: "/dashboard/buyer/purchases", icon: Package },
@@ -72,7 +72,7 @@ const configurations: Record<DashboardRole, {
   admin: {
     title: "Admin Dashboard",
     description: "Manage the marketplace and platform activity.",
-    endpoint: "/api/dashboard/admin",
+    endpoint: endpoints.admin.stats,
     links: [
       { label: "Manage Products", description: "Review and moderate products.", href: "/dashboard/admin/products", icon: Package },
       { label: "Manage Users", description: "View and manage platform users.", href: "/dashboard/admin/users", icon: Users },

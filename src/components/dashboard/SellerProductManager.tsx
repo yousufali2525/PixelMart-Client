@@ -1,8 +1,9 @@
 ﻿"use client";
 
 import { useEffect, useRef, useState, FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, endpoints } from "@/lib/api";
 import { toast } from "sonner";
+import type { Category } from "@/types";
 
 type Product = {
   id: string;
@@ -26,13 +27,14 @@ export default function SellerProductManager() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
 
   async function load() {
     setLoading(true);
 
     try {
-      const response: any = await api.get("/api/products/seller/mine");
+      const response: any = await api.get(endpoints.products.mine);
       const data = response?.data;
       const products = Array.isArray(data)
         ? data
@@ -47,12 +49,16 @@ export default function SellerProductManager() {
   }
 
   useEffect(() => {
-    load();
+    void load();
+    api
+      .get<{ data?: Category[] }>(endpoints.categories.list)
+      .then((response) => setCategories(Array.isArray(response.data) ? response.data : []))
+      .catch(() => setCategories([]));
   }, []);
 
   async function editProduct(id: string) {
     try {
-      const response: any = await api.get(`/api/products/seller/${id}`);
+      const response: any = await api.get(endpoints.products.detailForSeller(id));
       const product = response?.data;
 
       if (!product || !formRef.current) {
@@ -128,10 +134,10 @@ export default function SellerProductManager() {
 
     try {
       if (editing) {
-        await api.patch(`/api/products/seller/${editing}`, fd);
+        await api.patch(endpoints.products.update(editing), fd);
         toast.success("Product updated successfully");
       } else {
-        await api.post("/api/products", fd);
+        await api.post(endpoints.products.create, fd);
         toast.success("Product submitted for admin approval");
       }
 
@@ -149,7 +155,7 @@ export default function SellerProductManager() {
     if (!confirm("Are you sure you want to archive this product?")) return;
 
     try {
-      await api.delete(`/api/products/seller/${id}`);
+      await api.delete(endpoints.products.remove(id));
       toast.success("Product archived successfully");
       await load();
     } catch (error: any) {
@@ -164,7 +170,7 @@ export default function SellerProductManager() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl border bg-card p-5">
+      <section id="upload" className="rounded-xl border bg-card p-5">
         <h2 className="mb-5 text-xl font-bold">
           {editing ? "Edit Product" : "Upload New Product"}
         </h2>
@@ -183,12 +189,16 @@ export default function SellerProductManager() {
             className="rounded-lg border bg-background p-3"
           />
 
-          <input
+          <select
             name="categoryId"
             required
-            placeholder="Category ID"
             className="rounded-lg border bg-background p-3"
-          />
+          >
+            <option value="">Select a category</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </select>
 
           <input
             name="shortDescription"

@@ -25,12 +25,15 @@ function Success() {
       }
 
       try {
-        const response: any = await api.get(
+        const response = await api.get<{ data?: { payment?: { status?: string } } }>(
           `${endpoints.orders.verify}?session_id=${encodeURIComponent(sessionId)}`
         );
 
-        const order = response?.data ?? response;
-        const paymentStatus = order?.payment?.status;
+        const payload = (response?.data ?? response) as {
+          payment?: { status?: string };
+          data?: { payment?: { status?: string } };
+        };
+        const paymentStatus = payload?.payment?.status ?? payload?.data?.payment?.status;
 
         if (!active) return;
 

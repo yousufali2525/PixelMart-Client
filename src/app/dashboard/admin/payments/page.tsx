@@ -4,32 +4,36 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { api } from "@/lib/api";
+import { api, endpoints } from "@/lib/api";
 
-type Payment = {
-  id: string;
+type OrderRecord = Record<string, unknown> & {
+  id?: string;
   orderId?: string;
   status?: string;
+  total?: number;
   amount?: number;
   currency?: string;
-  gateway?: string;
-  transactionId?: string;
   createdAt?: string;
+  payment?: {
+    status?: string;
+    gateway?: string;
+    transactionId?: string;
+  };
 };
 
-function rowsFrom(value: unknown): Payment[] {
-  if (Array.isArray(value)) return value as Payment[];
+function rowsFrom(value: unknown): OrderRecord[] {
+  if (Array.isArray(value)) return value as OrderRecord[];
   if (!value || typeof value !== "object") return [];
   const data = value as Record<string, unknown>;
   for (const key of ["data", "payments", "items", "results", "orders"]) {
     const rows = rowsFrom(data[key]);
-    if (rows.length) return rows as Payment[];
+    if (rows.length) return rows;
   }
   return [];
 }
 
 export default function AdminPaymentsPage() {
-  const [payments, setPayments] = useState<Payment[]>([]);
+  const [payments, setPayments] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -37,19 +41,8 @@ export default function AdminPaymentsPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await api.get("/api/orders/admin/all");
-      setPayments(
-        rowsFrom(response).map((order) => ({
-          id: String(order.id ?? order.orderId ?? ""),
-          orderId: String(order.orderId ?? order.id ?? ""),
-          status: order.payment?.status ?? order.status,
-          amount: order.total ?? order.amount,
-          currency: order.currency,
-          gateway: order.payment?.gateway,
-          transactionId: order.payment?.transactionId,
-          createdAt: order.createdAt,
-        }))
-      );
+      const response = await api.get(endpoints.orders.adminAll);
+      setPayments(rowsFrom(response));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load payments");
       setPayments([]);
@@ -93,16 +86,21 @@ export default function AdminPaymentsPage() {
               </tr>
             </thead>
             <tbody>
-              {payments.map((payment) => (
-                <tr key={payment.id} className="border-t">
-                  <td className="p-3 font-medium">{payment.orderId}</td>
-                  <td className="p-3 capitalize">{payment.status ?? "pending"}</td>
-                  <td className="p-3">{new Intl.NumberFormat("en-US", { style: "currency", currency: payment.currency ?? "USD" }).format(Number(payment.amount) || 0)}</td>
-                  <td className="p-3">{payment.gateway ?? "-"}</td>
-                  <td className="p-3 text-muted-foreground">{payment.transactionId ?? "-"}</td>
-                  <td className="p-3 text-muted-foreground">{payment.createdAt ? new Date(payment.createdAt).toLocaleDateString() : "-"}</td>
-                </tr>
-              ))}
+              {payments.map((order) => {
+                const id = String(order.id ?? order.orderId ?? "");
+                const paymentStatus = order.payment?.status ?? order.status ?? "pending";
+                const amount = Number(order.total ?? order.amount ?? 0);
+                return (
+                  <tr key={id} className="border-t">
+                    <td className="p-3 font-medium">{String(order.orderId ?? id)}</td>
+                    <td className="p-3 capitalize">{String(paymentStatus)}</td>
+                    <td className="p-3">{new Intl.NumberFormat("en-US", { style: "currency", currency: String(order.currency ?? "USD") }).format(amount)}</td>
+                    <td className="p-3">{String(order.payment?.gateway ?? "-")}</td>
+                    <td className="p-3 text-muted-foreground">{String(order.payment?.transactionId ?? "-")}</td>
+                    <td className="p-3 text-muted-foreground">{order.createdAt ? new Date(String(order.createdAt)).toLocaleDateString() : "-"}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
