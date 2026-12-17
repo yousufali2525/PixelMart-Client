@@ -1,9 +1,10 @@
 "use client";
 
 import { createAuthClient } from "better-auth/react";
+import { env } from "./env";
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: env.apiUrl,
 });
 
 export const { signIn, signUp, signOut, useSession, getSession } = authClient;
