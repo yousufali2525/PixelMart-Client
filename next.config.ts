@@ -12,7 +12,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    return [
+      {
+        source: "/api/auth/:path*",
+        destination: "https://pixelmart-server.onrender.com/api/auth/:path*",
+      },
+      { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
+    ];
   },
   turbopack: {
     rules: {
