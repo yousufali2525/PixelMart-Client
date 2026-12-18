@@ -1,3 +1,6 @@
+﻿"use client";
+
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Logo } from "./Logo";
@@ -107,3 +110,4 @@ export function Footer() {
     </footer>
   );
 }
+
