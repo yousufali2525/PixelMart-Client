@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -177,7 +177,7 @@ function RegisterForm() {
     try {
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: redirect ?? "/dashboard",
+        callbackURL: `${window.location.origin}${redirect ?? "/dashboard"}`,
       });
 
       if (error) {
@@ -348,3 +348,4 @@ export default function RegisterPage() {
     </Suspense>
   );
 }
+
