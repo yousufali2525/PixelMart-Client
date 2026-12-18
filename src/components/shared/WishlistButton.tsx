@@ -78,7 +78,7 @@ export function WishlistButton({ product, variant = "icon", className }: Wishlis
         aria-pressed={inWishlist}
         className={className}
       >
-        <Heart className={cn("mr-2 size-4", inWishlist && "fill-current")} aria-hidden="true" />
+        <Heart className={cn("mr-2 size-4", inWishlist && "fill-red-500 text-red-500")} aria-hidden="true" />
         {isPending ? "Saving..." : inWishlist ? "In Wishlist" : "Add to Wishlist"}
       </Button>
     );
@@ -93,12 +93,15 @@ export function WishlistButton({ product, variant = "icon", className }: Wishlis
       aria-pressed={inWishlist}
       title={label}
       className={cn(
-        "flex size-8 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:text-primary disabled:opacity-50",
-        inWishlist && "border-primary text-primary",
+        "flex size-8 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50",
+        inWishlist && "text-red-500 hover:text-red-600",
         className
       )}
     >
-      <Heart className={cn("size-4", inWishlist && "fill-current")} aria-hidden="true" />
+      <Heart
+        className={cn("size-4 transition-colors", inWishlist && "fill-red-500 text-red-500")}
+        aria-hidden="true"
+      />
     </button>
   );
 }

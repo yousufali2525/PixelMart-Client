@@ -108,7 +108,7 @@ function WishlistContent() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full"
+                  className="h-9 px-3"
                   disabled={pending.includes(product.id)}
                   onClick={() => void handleRemove(product.id)}
                 >

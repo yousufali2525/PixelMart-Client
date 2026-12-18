@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { GitCompareArrows, RefreshCw, Star, X } from "lucide-react";
+import { GitCompareArrows, RefreshCw, Star } from "lucide-react";
+import { ProductCard, ProductCardSkeleton } from "@/components/shared/ProductCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { SafeImage } from "@/components/shared/SafeImage";
 import { api, endpoints } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useCompare } from "@/store/compare";
@@ -84,8 +84,16 @@ export default function ComparePage() {
 
   if (!hydrated || (!items.length && loading)) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-16 text-center text-muted-foreground">
-        Loading comparison...
+      <main className="mx-auto max-w-6xl px-4 py-10">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">Compare products</h1>
+          <p className="mt-2 text-muted-foreground">
+            Compare price, category, file type, and rating side by side.
+          </p>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((value) => <ProductCardSkeleton key={value} />)}
+        </div>
       </main>
     );
   }
@@ -176,7 +184,11 @@ export default function ComparePage() {
           </CardContent>
         </Card>
       ) : loading ? (
-        <p className="text-muted-foreground">Loading comparison...</p>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: Math.min(Math.max(items.length, 1), 3) }).map((_, index) => (
+            <ProductCardSkeleton key={index} />
+          ))}
+        </div>
       ) : products.length === 0 ? (
         <Card>
           <CardContent className="p-10 text-center text-muted-foreground">
@@ -191,58 +203,38 @@ export default function ComparePage() {
             </p>
           )}
 
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b bg-muted/30">
-                  <th className="w-40 p-4 font-medium text-muted-foreground">Feature</th>
-                  {products.map((product) => (
-                    <th key={product.id} className="min-w-52 p-4 align-top">
-                      <div className="flex items-start gap-3">
-                        <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
-                          <SafeImage
-                            src={product.thumbnail}
-                            alt={product.name}
-                            className="h-full w-full object-cover"
-                          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((product) => (
+              <div key={product.id} className="flex h-full flex-col gap-4">
+                <ProductCard
+                  product={product}
+                  className="h-auto"
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 px-3"
+                      onClick={() => remove(product.id)}
+                    >
+                      Remove
+                    </Button>
+                  }
+                />
+                <Card className="flex-1">
+                  <CardContent className="p-4">
+                    <dl className="space-y-2 text-sm">
+                      {rows.map((row) => (
+                        <div key={row.label} className="flex items-start justify-between gap-4">
+                          <dt className="shrink-0 text-muted-foreground">{row.label}</dt>
+                          <dd className="min-w-0 text-right font-medium">{row.render(product)}</dd>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <Link
-                            href={`/products/${product.id}`}
-                            className="line-clamp-2 font-heading font-semibold hover:text-primary"
-                          >
-                            {product.name}
-                          </Link>
-                          <p className="mt-1 truncate text-xs text-muted-foreground">
-                            {product.sellerName}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${product.name} from comparison`}
-                          onClick={() => remove(product.id)}
-                          className="rounded p-1 text-muted-foreground hover:text-foreground"
-                        >
-                          <X className="size-4" />
-                        </button>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.label} className="border-b last:border-0">
-                    <th className="p-4 font-medium text-muted-foreground">{row.label}</th>
-                    {products.map((product) => (
-                      <td key={product.id} className={cn("p-4 align-top")}>
-                        {row.render(product)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      ))}
+                    </dl>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
           </div>
 
           <div className="mt-8 text-right">

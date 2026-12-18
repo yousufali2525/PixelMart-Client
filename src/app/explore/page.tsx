@@ -194,7 +194,7 @@ function Explore() {
 
 export default function ExplorePage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-16 text-muted-foreground">Loading products...</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3, 4, 5, 6].map((n) => <ProductCardSkeleton key={n} />)}</div></div>}>
       <Explore />
     </Suspense>
   );

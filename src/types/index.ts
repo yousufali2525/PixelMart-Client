@@ -57,6 +57,7 @@ export interface Product {
   name: string;
   categoryId: string;
   categoryName: string;
+  category?: string;
   shortDescription: string;
   description: string;
   thumbnail: string;
@@ -73,6 +74,7 @@ export interface Product {
   rejectionReason: string;
   totalSales: number;
   rating: number;
+  averageRating?: number;
   reviewCount: number;
   createdAt: string;
   updatedAt: string;

@@ -2,11 +2,65 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import Link from "next/link";
 import { api, endpoints } from "@/lib/api";
 import { Avatar } from "@/components/shared/Avatar";
-import { SafeImage } from "@/components/shared/SafeImage";
+import { ProductCard, ProductCardSkeleton } from "@/components/shared/ProductCard";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Product } from "@/types";
+
+function toProduct(
+  raw: Record<string, unknown>,
+  index: number,
+  sellerId: string,
+  sellerName: string
+): Product {
+  const price = Number(raw.price ?? 0);
+  const rawDiscount = raw.discountPrice;
+  const discountPrice =
+    rawDiscount === null || rawDiscount === undefined || rawDiscount === ""
+      ? null
+      : Number.isFinite(Number(rawDiscount))
+        ? Number(rawDiscount)
+        : null;
+  const rating = Number(raw.averageRating ?? raw.rating ?? 0);
+  const status = ["pending", "approved", "rejected", "archived"].includes(String(raw.status))
+    ? (raw.status as Product["status"])
+    : "approved";
+  const categoryName =
+    typeof raw.categoryName === "string" && raw.categoryName.trim()
+      ? raw.categoryName.trim()
+      : typeof raw.category === "string" && raw.category.trim()
+        ? raw.category.trim()
+        : "Uncategorized";
+
+  return {
+    id: String(raw.id ?? raw._id ?? index),
+    name: String(raw.name ?? "Digital product"),
+    categoryId: String(raw.categoryId ?? ""),
+    categoryName,
+    shortDescription: String(raw.shortDescription ?? ""),
+    description: String(raw.description ?? ""),
+    thumbnail: String(raw.thumbnail ?? ""),
+    previewImages: Array.isArray(raw.previewImages) ? raw.previewImages.map(String) : [],
+    fileType: String(raw.fileType ?? ""),
+    fileSize: Number(raw.fileSize ?? 0),
+    price: Number.isFinite(price) ? price : 0,
+    discountPrice,
+    tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
+    sellerId: String(raw.sellerId ?? sellerId),
+    sellerName: String(raw.sellerName ?? sellerName),
+    sellerImage: String(raw.sellerImage ?? ""),
+    status,
+    rejectionReason: String(raw.rejectionReason ?? ""),
+    totalSales: Number(raw.totalSales ?? 0),
+    rating: Number.isFinite(rating) ? rating : 0,
+    averageRating: raw.averageRating != null ? Number(raw.averageRating) : undefined,
+    reviewCount: Number(raw.reviewCount ?? 0),
+    createdAt: String(raw.createdAt ?? ""),
+    updatedAt: String(raw.updatedAt ?? ""),
+  };
+}
 
 export default function SellerProfilePage() {
   const params = useParams<{ id: string }>();
@@ -37,27 +91,45 @@ export default function SellerProfilePage() {
     return () => { active = false; };
   }, [params.id]);
 
-  if (loading) return <main className="mx-auto max-w-5xl px-4 py-16">Loading seller profile...</main>;
+  if (loading) {
+    return (
+      <main className="mx-auto min-h-screen max-w-6xl px-4 py-12">
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-5 p-8">
+            <Skeleton className="size-16 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-7 w-48" />
+              <Skeleton className="h-4 w-72" />
+            </div>
+          </CardContent>
+        </Card>
+        <Skeleton className="mb-5 mt-10 h-8 w-36" />
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((value) => (
+            <ProductCardSkeleton key={value} />
+          ))}
+        </div>
+      </main>
+    );
+  }
   if (error || !seller) return <main className="mx-auto max-w-5xl px-4 py-16"><p className="text-destructive">{error || "Seller not found."}</p></main>;
 
-  const products = Array.isArray(seller.products) ? seller.products as Record<string, unknown>[] : [];
+  const sellerName = String(seller.storeName ?? seller.name ?? "Seller");
+  const rawProducts = Array.isArray(seller.products) ? seller.products as Record<string, unknown>[] : [];
+  const products = rawProducts.map((product, index) =>
+    toProduct(product, index, params.id, sellerName)
+  );
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-12">
       <Card><CardContent className="flex flex-wrap items-center gap-5 p-8">
-        <Avatar src={typeof seller.image === "string" ? seller.image : ""} name={String(seller.storeName ?? seller.name ?? "Seller")} size="xl" />
-        <div><h1 className="text-3xl font-bold">{String(seller.storeName ?? seller.name ?? "Seller")}</h1><p className="mt-2 text-muted-foreground">{String(seller.bio ?? seller.storeDescription ?? "")}</p></div>
+        <Avatar src={typeof seller.image === "string" ? seller.image : ""} name={sellerName} size="xl" />
+        <div><h1 className="text-3xl font-bold">{sellerName}</h1><p className="mt-2 text-muted-foreground">{String(seller.bio ?? seller.storeDescription ?? "")}</p></div>
       </CardContent></Card>
       <h2 className="mb-5 mt-10 text-2xl font-bold">Products</h2>
       {products.length === 0 ? <p className="text-muted-foreground">No published products found.</p> : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product, index) => (
-            <Link key={String(product.id ?? product._id ?? index)} href={`/products/${String(product.id ?? product._id)}`} className="rounded-xl border p-4 transition hover:shadow-lg">
-              <div className="mb-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted">
-                <SafeImage src={typeof product.thumbnail === "string" ? product.thumbnail : ""} alt={String(product.name ?? "Digital product")} className="h-full w-full object-cover" />
-              </div>
-              <h3 className="font-semibold">{String(product.name ?? "Digital product")}</h3>
-              <p className="mt-2 font-bold">${Number(product.discountPrice ?? product.price ?? 0).toFixed(2)}</p>
-            </Link>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}

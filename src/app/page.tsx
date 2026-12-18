@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ArrowRight, Download, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { Avatar } from "@/components/shared/Avatar";
-import { ProductCard } from "@/components/shared/ProductCard";
+import { ProductCard, ProductCardSkeleton } from "@/components/shared/ProductCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, endpoints } from "@/lib/api";
@@ -31,22 +31,23 @@ const reasons = [
 ];
 
 function useData<T>(path: string) {
-  const [data, setData] = useState<T | undefined>(undefined);
+  const [state, setState] = useState<{ data?: T; loading: boolean }>({ loading: true });
   useEffect(() => {
     let active = true;
+    setState({ loading: true });
     api
       .get<ApiResponse<T>>(path)
       .then((res) => {
-        if (active) setData(res.data);
+        if (active) setState({ data: res.data, loading: false });
       })
       .catch(() => {
-        if (active) setData(undefined);
+        if (active) setState({ data: undefined, loading: false });
       });
     return () => {
       active = false;
     };
   }, [path]);
-  return data;
+  return state;
 }
 
 function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
@@ -68,7 +69,7 @@ function Section({ title, children, action }: { title: string; children: React.R
 }
 
 function ProductSection({ title, path, limit }: { title: string; path: string; limit?: number }) {
-  const products = useData<Product[]>(path);
+  const { data: products, loading } = useData<Product[]>(path);
   const items = limit && products ? products.slice(0, limit) : products;
   return (
     <Section
@@ -79,12 +80,16 @@ function ProductSection({ title, path, limit }: { title: string; path: string; l
         </Link>
       }
     >
-      {items?.length ? (
+      {loading ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: limit ?? 6 }).map((_, index) => (
+            <ProductCardSkeleton key={index} />
+          ))}
+        </div>
+      ) : items?.length ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((product) => (
-            <motion.div key={product.id} whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <ProductCard product={product} />
-            </motion.div>
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
@@ -97,8 +102,8 @@ function ProductSection({ title, path, limit }: { title: string; path: string; l
 }
 
 export default function HomePage() {
-  const creators = useData<Creator[]>(endpoints.products.creators);
-  const reviews = useData<Review[]>(endpoints.reviews.latest);
+  const { data: creators } = useData<Creator[]>(endpoints.products.creators);
+  const { data: reviews } = useData<Review[]>(endpoints.reviews.latest);
 
   return (
     <>

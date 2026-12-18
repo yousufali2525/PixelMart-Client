@@ -18,7 +18,7 @@ import ReviewPanel from "@/components/products/ReviewPanel";
 export default function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { isAuthenticated, role } = useAuthContext();
+  const { isAuthenticated, isLoading, role, user } = useAuthContext();
   const add = useCart((s) => s.add);
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -47,10 +47,14 @@ export default function ProductDetailsPage() {
   }, [id]);
 
   function purchase(goToCart: boolean) {
-    if (!product) return;
+    if (!product || isLoading) return;
     if (!isAuthenticated) {
       toast.info("Please log in to continue your purchase");
-      router.push(`/login?redirect=/products/${id}`);
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${id}`)}`);
+      return;
+    }
+    if (role === "seller" && user?.id === product.sellerId) {
+      toast.error("You cannot purchase your own product");
       return;
     }
     if (role !== "buyer") {
@@ -73,6 +77,7 @@ export default function ProductDetailsPage() {
   const finalPrice = product.discountPrice ?? product.price;
   const discount = Math.max(0, product.price - finalPrice);
   const images = [product.thumbnail, ...product.previewImages].filter(Boolean);
+  const isOwnProduct = role === "seller" && user?.id === product.sellerId;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -129,20 +134,32 @@ export default function ProductDetailsPage() {
               <dt className="text-muted-foreground">Last updated</dt>
               <dd className="font-medium">{new Date(product.updatedAt).toLocaleDateString()}</dd>
             </div>
-            <div>
-              <dt className="text-muted-foreground">Status</dt>
-              <dd className="font-medium capitalize">{product.status}</dd>
-            </div>
           </dl>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {product.tags.map((tag) => <Badge key={tag} variant="outline">{tag}</Badge>)}
-          </div>
+          {product.tags.length > 0 && (
+            <div className="mt-4">
+              <p className="text-sm font-medium text-muted-foreground">Tags</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {product.tags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={() => purchase(true)}>Buy Now</Button>
-            <Button variant="outline" onClick={() => purchase(false)}>Add to Cart</Button>
+            <Button onClick={() => purchase(true)} disabled={isOwnProduct}>Buy Now</Button>
+            <Button variant="outline" onClick={() => purchase(false)} disabled={isOwnProduct}>Add to Cart</Button>
             <WishlistButton product={product} variant="full" />
+            {isOwnProduct && (
+              <p className="w-full text-sm text-muted-foreground">You cannot purchase your own product.</p>
+            )}
           </div>
 
           <Card className="mt-6">
