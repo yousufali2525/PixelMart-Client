@@ -1,9 +1,12 @@
-﻿import AdminManager from "@/components/dashboard/AdminManager";
+﻿import { Suspense } from "react";
+import AdminManager from "@/components/dashboard/AdminManager";
 
 export default function AdminPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
-      <AdminManager type="products" />
+      <Suspense fallback={<p className="text-muted-foreground">Loading products...</p>}>
+        <AdminManager type="products" />
+      </Suspense>
     </main>
   );
 }

@@ -1,7 +1,12 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState, FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, FormEvent } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, endpoints } from "@/lib/api";
+import { pageRange, readPagination, type PaginationMeta } from "@/lib/pagination";
+import { Pagination } from "@/components/shared/Pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import type { Category } from "@/types";
 
@@ -22,31 +27,59 @@ type Product = {
   rejectionReason?: string;
 };
 
+const fallbackMeta: PaginationMeta = {
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 1,
+};
+
+function payloadData(value: unknown): unknown {
+  if (!value || typeof value !== "object") return value;
+  const record = value as Record<string, unknown>;
+  return record.data !== undefined ? record.data : value;
+}
+
 export default function SellerProductManager() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const query = params.toString();
   const [items, setItems] = useState<Product[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta>(fallbackMeta);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
 
-  async function load() {
+  const get = (key: string) => params.get(key) ?? "";
+
+  const load = useCallback(async () => {
     setLoading(true);
 
     try {
-      const response: any = await api.get(endpoints.products.mine);
-      const data = response?.data;
+      const response = await api.get<unknown>(
+        `${endpoints.products.mine}${query ? `?${query}` : ""}`
+      );
+      const payload = payloadData(response);
+      const data = payload;
       const products = Array.isArray(data)
-        ? data
-        : data?.items ?? data?.products ?? [];
+        ? (data as Product[])
+        : data && typeof data === "object"
+          ? ((data as { items?: Product[]; products?: Product[] }).items ??
+            (data as { products?: Product[] }).products ??
+            [])
+          : [];
 
       setItems(products);
-    } catch (error: any) {
-      toast.error(error.message || "Unable to load products");
+      setMeta(readPagination(payload));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to load products");
     } finally {
       setLoading(false);
     }
-  }
+  }, [query]);
 
   useEffect(() => {
     void load();
@@ -54,7 +87,44 @@ export default function SellerProductManager() {
       .get<{ data?: Category[] }>(endpoints.categories.list)
       .then((response) => setCategories(Array.isArray(response.data) ? response.data : []))
       .catch(() => setCategories([]));
-  }, []);
+  }, [load]);
+
+  function navigate(next: URLSearchParams) {
+    const page = Number(next.get("page"));
+    if (!Number.isFinite(page) || page <= 1) next.delete("page");
+    const search = next.toString();
+    router.push(`${pathname}${search ? `?${search}` : ""}`);
+  }
+
+  function setParam(key: string, value: string) {
+    const next = new URLSearchParams(query);
+    next.delete("page");
+    if (value) next.set(key, value);
+    else next.delete(key);
+    navigate(next);
+  }
+
+  function applyFilters(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const next = new URLSearchParams(query);
+    new FormData(e.currentTarget).forEach((value, key) => {
+      if (value) next.set(key, String(value));
+      else next.delete(key);
+    });
+    next.delete("page");
+    navigate(next);
+  }
+
+  function changePage(page: number) {
+    const next = new URLSearchParams(query);
+    if (page <= 1) next.delete("page");
+    else next.set("page", String(page));
+    navigate(next);
+  }
+
+  useEffect(() => {
+    if (meta.page > meta.totalPages) changePage(meta.totalPages);
+  }, [meta.page, meta.totalPages]);
 
   async function editProduct(id: string) {
     try {
@@ -303,18 +373,49 @@ export default function SellerProductManager() {
         </form>
       </section>
 
-      <section>
-        <div className="mb-4 flex items-center justify-between">
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">My Products</h2>
 
-          <button
-            onClick={load}
-            disabled={loading}
-            className="rounded-lg border px-4 py-2 disabled:opacity-50"
-          >
+          <Button variant="outline" onClick={() => void load()} disabled={loading}>
             Refresh
-          </button>
+          </Button>
         </div>
+
+        <form
+          key={query}
+          onSubmit={applyFilters}
+          className="grid gap-3 rounded-xl border bg-muted/20 p-4 sm:grid-cols-3"
+        >
+          <Input
+            name="search"
+            defaultValue={get("search")}
+            placeholder="Search your products"
+          />
+
+          <select
+            name="status"
+            value={get("status")}
+            onChange={(e) => setParam("status", e.target.value)}
+            className="h-10 rounded-lg border bg-background px-3 text-sm"
+            aria-label="Filter by status"
+          >
+            <option value="">All statuses</option>
+            {["pending", "approved", "rejected", "archived"].map((status) => (
+              <option key={status} value={status}>
+                {status.charAt(0).toUpperCase() + status.slice(1)}
+              </option>
+            ))}
+          </select>
+
+          <Button type="submit">Apply filters</Button>
+        </form>
+
+        {!loading && (
+          <p className="text-sm text-muted-foreground">
+            {pageRange(meta)} · {meta.limit} per page
+          </p>
+        )}
 
         {loading ? (
           <p>Loading products...</p>
@@ -365,6 +466,12 @@ export default function SellerProductManager() {
             })}
           </div>
         )}
+
+        <Pagination
+          currentPage={meta.page}
+          totalPages={meta.totalPages}
+          onPageChange={changePage}
+        />
       </section>
     </div>
   );

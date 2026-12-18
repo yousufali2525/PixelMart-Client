@@ -1,7 +1,12 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, FormEvent } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, endpoints } from "@/lib/api";
+import { pageRange, readPagination, type PaginationMeta } from "@/lib/pagination";
+import { Pagination } from "@/components/shared/Pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 type Props = {
@@ -17,6 +22,19 @@ const configs: Record<Props["type"], string> = {
   orders: endpoints.orders.adminAll,
 };
 
+const fallbackMeta: PaginationMeta = {
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 1,
+};
+
+function payloadData(value: unknown): unknown {
+  if (!value || typeof value !== "object") return value;
+  const record = value as Record<string, unknown>;
+  return record.data !== undefined ? record.data : value;
+}
+
 function rowsFrom(value: unknown): Row[] {
   if (Array.isArray(value)) return value as Row[];
   if (!value || typeof value !== "object") return [];
@@ -29,25 +47,74 @@ function rowsFrom(value: unknown): Row[] {
 }
 
 export default function AdminManager({ type }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const query = params.toString();
+  const paged = type === "users" || type === "orders";
   const [items, setItems] = useState<Row[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta>(fallbackMeta);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
+
+  const get = (key: string) => params.get(key) ?? "";
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await api.get(configs[type]);
-      setItems(rowsFrom(response));
+      const response = await api.get<unknown>(
+        `${configs[type]}${paged && query ? `?${query}` : ""}`
+      );
+      const payload = payloadData(response);
+      setItems(rowsFrom(payload));
+      if (paged) setMeta(readPagination(payload));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to load records");
     } finally {
       setLoading(false);
     }
-  }, [type]);
+  }, [type, paged, query]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  function navigate(next: URLSearchParams) {
+    const page = Number(next.get("page"));
+    if (!Number.isFinite(page) || page <= 1) next.delete("page");
+    const search = next.toString();
+    router.push(`${pathname}${search ? `?${search}` : ""}`);
+  }
+
+  function setParam(key: string, value: string) {
+    const next = new URLSearchParams(query);
+    next.delete("page");
+    if (value) next.set(key, value);
+    else next.delete(key);
+    navigate(next);
+  }
+
+  function applyFilters(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const next = new URLSearchParams(query);
+    new FormData(e.currentTarget).forEach((value, key) => {
+      if (value) next.set(key, String(value));
+      else next.delete(key);
+    });
+    next.delete("page");
+    navigate(next);
+  }
+
+  function changePage(page: number) {
+    const next = new URLSearchParams(query);
+    if (page <= 1) next.delete("page");
+    else next.set("page", String(page));
+    navigate(next);
+  }
+
+  useEffect(() => {
+    if (paged && meta.page > meta.totalPages) changePage(meta.totalPages);
+  }, [paged, meta.page, meta.totalPages]);
 
   async function action(id: string, actionName: string) {
     const reason = actionName === "reject" ? prompt("Enter rejection reason (minimum 5 characters):") : undefined;
@@ -90,12 +157,71 @@ export default function AdminManager({ type }: Props) {
 
   return (
     <section className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">{title}</h2>
-        <button onClick={() => void load()} className="rounded-lg border px-4 py-2">Refresh</button>
+        <Button variant="outline" onClick={() => void load()} disabled={loading}>
+          Refresh
+        </Button>
       </div>
 
-      {loading ? <p>Loading...</p> : items.length === 0 ? (
+      {paged && (
+        <form
+          key={query}
+          onSubmit={applyFilters}
+          className="grid gap-3 rounded-xl border bg-muted/20 p-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <Input
+            name="search"
+            defaultValue={get("search")}
+            placeholder={type === "users" ? "Search name or email" : "Search order, buyer or email"}
+          />
+
+          {type === "users" && (
+            <select
+              name="role"
+              value={get("role")}
+              onChange={(e) => setParam("role", e.target.value)}
+              className="h-10 rounded-lg border bg-background px-3 text-sm"
+              aria-label="Filter by role"
+            >
+              <option value="">All roles</option>
+              <option value="buyer">Buyer</option>
+              <option value="seller">Seller</option>
+              <option value="admin">Admin</option>
+            </select>
+          )}
+
+          <select
+            name="status"
+            value={get("status")}
+            onChange={(e) => setParam("status", e.target.value)}
+            className="h-10 rounded-lg border bg-background px-3 text-sm"
+            aria-label="Filter by status"
+          >
+            <option value="">All statuses</option>
+            {(type === "users"
+              ? ["active", "blocked"]
+              : ["pending", "completed", "failed", "cancelled"]
+            ).map((status) => (
+              <option key={status} value={status}>
+                {status.charAt(0).toUpperCase() + status.slice(1)}
+              </option>
+            ))}
+          </select>
+
+          <Button type="submit">Apply filters</Button>
+        </form>
+      )}
+
+      {paged && !loading && (
+        <p className="text-sm text-muted-foreground">
+          {pageRange(meta)} · {meta.limit} per page
+        </p>
+      )}
+
+      {loading ? (
+        <p className="text-muted-foreground">Loading...</p>
+      ) : items.length === 0 ? (
         <p className="rounded-xl border p-6 text-muted-foreground">No records found.</p>
       ) : (
         <div className="grid gap-4">
@@ -140,6 +266,14 @@ export default function AdminManager({ type }: Props) {
             );
           })}
         </div>
+      )}
+
+      {paged && (
+        <Pagination
+          currentPage={meta.page}
+          totalPages={meta.totalPages}
+          onPageChange={changePage}
+        />
       )}
     </section>
   );
