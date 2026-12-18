@@ -135,6 +135,12 @@ export const endpoints = {
     remove: (productId: string) => `/api/wishlist/${encodeURIComponent(productId)}`,
   },
 
+  coupons: {
+    list: "/api/coupons",
+    create: "/api/coupons",
+    disable: (code: string) => `/api/coupons/${encodeURIComponent(code)}/disable`,
+  },
+
   reviews: {
     latest: "/api/reviews/latest",
     byProduct: (productId: string) =>

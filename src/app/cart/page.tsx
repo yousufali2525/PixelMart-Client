@@ -4,16 +4,40 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { api, endpoints } from "@/lib/api";
 import { useCart } from "@/store/cart";
 import type { ApiResponse } from "@/types";
+
+type CheckoutData = {
+  url: string;
+  orderId?: string;
+  sessionId?: string;
+};
+
+type OrderDetail = {
+  total?: number;
+  discount?: number;
+  couponDiscount?: number;
+  coupon?: { code?: string; discount?: number } | null;
+};
+
+type AppliedCoupon = {
+  code: string;
+  discount: number;
+  total: number;
+};
 
 export default function CartPage() {
   const router = useRouter();
   const { isAuthenticated, isLoading, isBlocked, role } = useAuthContext();
   const { items, remove } = useCart();
   const [paying, setPaying] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [paymentUrl, setPaymentUrl] = useState("");
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -27,6 +51,15 @@ export default function CartPage() {
     0
   );
   const discount = Math.max(0, subtotal - total);
+  const finalTotal = appliedCoupon?.total ?? total;
+  const couponDiscount = appliedCoupon?.discount ?? 0;
+
+  function changeCoupon(value: string) {
+    setCouponCode(value.toUpperCase());
+    setCouponError("");
+    setAppliedCoupon(null);
+    setPaymentUrl("");
+  }
 
   async function pay() {
     if (!isAuthenticated || role !== "buyer") {
@@ -49,13 +82,16 @@ export default function CartPage() {
       return;
     }
 
+    const code = couponCode.trim();
+    setCouponError("");
     setPaying(true);
 
     try {
-      const response = await api.post<ApiResponse<{ url: string }>>(
+      const response = await api.post<ApiResponse<CheckoutData>>(
         endpoints.orders.create,
         {
           productIds: items.map((item) => item.id),
+          ...(code ? { couponCode: code } : {}),
         }
       );
 
@@ -65,11 +101,40 @@ export default function CartPage() {
         throw new Error("Payment checkout URL was not received");
       }
 
-      window.location.assign(checkoutUrl);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not start checkout"
+      if (!code) {
+        window.location.assign(checkoutUrl);
+        return;
+      }
+
+      let detail: OrderDetail | null = null;
+      if (response.data?.orderId) {
+        try {
+          const detailResponse = await api.get<ApiResponse<OrderDetail>>(
+            endpoints.orders.detail(response.data.orderId)
+          );
+          detail = detailResponse.data;
+        } catch {
+          detail = null;
+        }
+      }
+
+      const rawDiscount = Number(
+        detail?.couponDiscount ?? detail?.coupon?.discount ?? 0
       );
+      const rawTotal = Number(detail?.total ?? total - (Number.isFinite(rawDiscount) ? rawDiscount : 0));
+
+      setAppliedCoupon({
+        code: code.toUpperCase(),
+        discount: Number.isFinite(rawDiscount) ? Math.max(0, rawDiscount) : 0,
+        total: Number.isFinite(rawTotal) ? Math.max(0, rawTotal) : total,
+      });
+      setPaymentUrl(checkoutUrl);
+      toast.success(`Coupon ${code.toUpperCase()} applied`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not start checkout";
+      if (code) setCouponError(message);
+      toast.error(message);
+    } finally {
       setPaying(false);
     }
   }
@@ -145,7 +210,7 @@ export default function CartPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  disabled={paying}
+                  disabled={paying || Boolean(appliedCoupon)}
                   onClick={() => remove(item.id)}
                 >
                   Remove
@@ -156,6 +221,33 @@ export default function CartPage() {
 
           <aside className="h-fit space-y-4 rounded-xl border p-5">
             <h2 className="text-lg font-bold">Order Summary</h2>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="coupon">
+                Coupon code
+              </label>
+              <Input
+                id="coupon"
+                value={couponCode}
+                onChange={(e) => changeCoupon(e.target.value)}
+                placeholder="e.g. SAVE10"
+                autoComplete="off"
+                disabled={Boolean(appliedCoupon)}
+              />
+              <p className="text-xs text-muted-foreground">
+                The coupon is validated by the server when you proceed to payment.
+              </p>
+              {couponError && (
+                <p className="text-sm text-destructive" role="alert">
+                  {couponError}
+                </p>
+              )}
+              {appliedCoupon && (
+                <p className="text-sm text-green-600" role="status">
+                  Coupon {appliedCoupon.code} applied successfully.
+                </p>
+              )}
+            </div>
 
             <div className="flex justify-between text-sm">
               <span>Subtotal</span>
@@ -169,18 +261,36 @@ export default function CartPage() {
               </span>
             </div>
 
+            {appliedCoupon && (
+              <div className="flex justify-between text-sm">
+                <span>Coupon ({appliedCoupon.code})</span>
+                <span className="text-green-600">
+                  -${couponDiscount.toFixed(2)}
+                </span>
+              </div>
+            )}
+
             <div className="flex justify-between border-t pt-4 font-bold">
               <span>Total</span>
-              <span>${total.toFixed(2)}</span>
+              <span>${finalTotal.toFixed(2)}</span>
             </div>
 
-            <Button
-              className="w-full"
-              onClick={pay}
-              disabled={paying || isBlocked}
-            >
-              {paying ? "Redirecting to Stripe..." : "Proceed to Payment"}
-            </Button>
+            {appliedCoupon && paymentUrl ? (
+              <Button
+                className="w-full"
+                onClick={() => window.location.assign(paymentUrl)}
+              >
+                Continue to Payment
+              </Button>
+            ) : (
+              <Button
+                className="w-full"
+                onClick={pay}
+                disabled={paying || isBlocked}
+              >
+                {paying ? "Validating checkout..." : "Proceed to Payment"}
+              </Button>
+            )}
 
             <p className="text-center text-xs text-muted-foreground">
               Secure payment powered by Stripe.
