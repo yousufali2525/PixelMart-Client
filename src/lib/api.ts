@@ -149,7 +149,8 @@ export const endpoints = {
       `/api/reviews/product/${productId}`,
     mine: "/api/reviews/my",
     byId: (id: string) => `/api/reviews/${id}`,
-    all: "/api/reviews",
+    all: "/api/reviews/admin/all",
+    adminRemove: (id: string) => `/api/reviews/admin/${encodeURIComponent(id)}`,
   },
 
   sellers: {

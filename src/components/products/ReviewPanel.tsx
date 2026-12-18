@@ -5,6 +5,7 @@ import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { api, endpoints } from "@/lib/api";
 import { useAuthContext } from "@/components/providers/AuthProvider";
+import { Avatar } from "@/components/shared/Avatar";
 
 type Review = {
   id: string;
@@ -224,11 +225,14 @@ export default function ReviewPanel({ productId }: { productId: string }) {
             return (
               <article key={review.id} className="rounded-xl border bg-card p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">{review.buyerName || "Buyer"}</p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <Stars rating={Math.max(0, Math.min(5, review.rating))} />
-                      <span className="text-sm text-muted-foreground">{review.rating}/5</span>
+                  <div className="flex items-center gap-3">
+                    <Avatar src={review.buyerImage} name={review.buyerName || "Buyer"} size="md" />
+                    <div>
+                      <p className="font-semibold">{review.buyerName || "Buyer"}</p>
+                      <div className="mt-1 flex items-center gap-2">
+                        <Stars rating={Math.max(0, Math.min(5, review.rating))} />
+                        <span className="text-sm text-muted-foreground">{review.rating}/5</span>
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

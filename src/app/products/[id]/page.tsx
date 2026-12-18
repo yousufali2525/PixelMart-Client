@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { api, endpoints } from "@/lib/api";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { WishlistButton } from "@/components/shared/WishlistButton";
 import { useCart } from "@/store/cart";
 import type { ApiResponse, Product } from "@/types";
@@ -77,7 +78,7 @@ export default function ProductDetailsPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <img src={image || product.thumbnail} alt={product.name} className="aspect-[4/3] w-full rounded-xl border bg-muted object-cover" />
+          <SafeImage src={image || product.thumbnail} alt={product.name} className="aspect-[4/3] w-full rounded-xl border bg-muted object-cover" />
           {images.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
               {images.map((src, index) => (
@@ -87,7 +88,9 @@ export default function ProductDetailsPage() {
                   aria-label={`Show preview image ${index + 1}`}
                   className={`shrink-0 rounded-md border ${image === src ? "ring-2 ring-primary" : ""}`}
                 >
-                  <img src={src} alt={`${product.name} preview ${index + 1}`} className="size-16 rounded-md object-cover" />
+                  <div className="size-16 overflow-hidden rounded-md bg-muted">
+                    <SafeImage src={src} alt={`${product.name} preview ${index + 1}`} className="h-full w-full object-cover" />
+                  </div>
                 </button>
               ))}
             </div>

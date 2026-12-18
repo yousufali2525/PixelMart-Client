@@ -5,6 +5,7 @@ import Link from "next/link";
 import { GitCompareArrows, RefreshCw, Star, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { api, endpoints } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useCompare } from "@/store/compare";
@@ -198,11 +199,13 @@ export default function ComparePage() {
                   {products.map((product) => (
                     <th key={product.id} className="min-w-52 p-4 align-top">
                       <div className="flex items-start gap-3">
-                        <img
-                          src={product.thumbnail}
-                          alt={product.name}
-                          className="size-14 rounded-lg object-cover"
-                        />
+                        <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+                          <SafeImage
+                            src={product.thumbnail}
+                            alt={product.name}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
                         <div className="min-w-0 flex-1">
                           <Link
                             href={`/products/${product.id}`}

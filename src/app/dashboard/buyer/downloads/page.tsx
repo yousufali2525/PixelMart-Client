@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import { api, endpoints } from "@/lib/api";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -70,7 +71,9 @@ export default function DownloadsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((item) => (
             <Card key={item.productId}><CardContent className="flex items-center gap-4 p-5">
-              {item.thumbnail && <img src={item.thumbnail} alt="" className="h-16 w-16 rounded-lg object-cover" />}
+              <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                <SafeImage src={item.thumbnail} alt={item.name ?? "Digital product"} className="h-full w-full object-cover" />
+              </div>
               <div className="min-w-0 flex-1"><h2 className="truncate font-semibold">{item.name ?? "Digital product"}</h2><p className="text-sm text-muted-foreground">{item.fileType ?? "Digital file"}</p></div>
               <Button size="sm" disabled={busy === item.productId || item.available === false} onClick={() => void download(item.productId, item.name ?? "download")}>
                 <Download className="mr-2 h-4 w-4" />{busy === item.productId ? "Downloading" : "Download"}

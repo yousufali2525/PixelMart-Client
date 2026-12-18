@@ -10,6 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLoading } from "@/components/guards/AuthLoading";
+import { Avatar } from "@/components/shared/Avatar";
+import { ImageUploadButton } from "@/components/shared/ImageUploadButton";
 import { Logo } from "@/components/shared/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { signIn, signUp } from "@/lib/auth-client";
@@ -37,7 +39,7 @@ function normalizeRole(value: unknown): "admin" | "seller" | "buyer" {
 function isValidImageUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
+    return url.protocol === "https:";
   } catch {
     return false;
   }
@@ -122,7 +124,7 @@ function RegisterForm() {
     if (!image) {
       nextErrors.image = "Profile photo URL is required.";
     } else if (!isValidImageUrl(image)) {
-      nextErrors.image = "Enter a valid image URL starting with http:// or https://.";
+      nextErrors.image = "Enter a valid image URL starting with https://.";
     }
 
     if (!password) {
@@ -255,27 +257,37 @@ function RegisterForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="image">Profile photo URL</Label>
-              <Input
-                id="image"
-                name="image"
-                type="url"
-                autoComplete="url"
-                placeholder="https://example.com/photo.jpg"
-                value={values.image}
-                onChange={(e) => updateField("image", e.target.value)}
-                className="h-10"
-                aria-invalid={Boolean(errors.image) || undefined}
-                aria-describedby={errors.image ? "image-error" : undefined}
-                disabled={busy || googleBusy}
-                required
-              />
+              <Label htmlFor="image">Profile photo</Label>
+              <div className="flex items-center gap-3">
+                <Avatar src={values.image} name={values.name} size="lg" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Input
+                    id="image"
+                    name="image"
+                    type="url"
+                    autoComplete="url"
+                    placeholder="https://example.com/photo.jpg"
+                    value={values.image}
+                    onChange={(e) => updateField("image", e.target.value)}
+                    className="h-10"
+                    aria-invalid={Boolean(errors.image) || undefined}
+                    aria-describedby={errors.image ? "image-error" : undefined}
+                    disabled={busy || googleBusy}
+                    required
+                  />
+                  <ImageUploadButton
+                    label="Upload photo"
+                    onUploaded={(url) => updateField("image", url)}
+                    disabled={busy || googleBusy}
+                  />
+                </div>
+              </div>
               {errors.image ? (
                 <p id="image-error" className="text-xs font-medium text-destructive">
                   {errors.image}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">Use a direct image link that starts with http:// or https://.</p>
+                <p className="text-xs text-muted-foreground">Paste a direct image link starting with https:// or upload a photo.</p>
               )}
             </div>
 

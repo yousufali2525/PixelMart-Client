@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { X } from "lucide-react";
 import { api, endpoints } from "@/lib/api";
 import { pageRange, readPagination, type PaginationMeta } from "@/lib/pagination";
+import { ImageUploadButton } from "@/components/shared/ImageUploadButton";
 import { Pagination } from "@/components/shared/Pagination";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -51,6 +54,9 @@ export default function SellerProductManager() {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [thumbnail, setThumbnail] = useState("");
+  const [previewImages, setPreviewImages] = useState<string[]>([]);
+  const [previewInput, setPreviewInput] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   const get = (key: string) => params.get(key) ?? "";
@@ -122,6 +128,29 @@ export default function SellerProductManager() {
     navigate(next);
   }
 
+  function addPreview(raw: string) {
+    const url = raw.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      toast.error("Image URL must start with http:// or https://");
+      return;
+    }
+    if (previewImages.length >= 5) {
+      toast.error("You can add up to 5 preview images");
+      return;
+    }
+    if (previewImages.includes(url)) {
+      setPreviewInput("");
+      return;
+    }
+    setPreviewImages((prev) => [...prev, url].slice(0, 5));
+    setPreviewInput("");
+  }
+
+  function removePreview(index: number) {
+    setPreviewImages((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+  }
+
   useEffect(() => {
     if (meta.page > meta.totalPages) changePage(meta.totalPages);
   }, [meta.page, meta.totalPages]);
@@ -152,17 +181,13 @@ export default function SellerProductManager() {
       setValue("name", product.name);
       setValue("categoryId", product.categoryId);
       setValue("shortDescription", product.shortDescription);
-      setValue("thumbnail", product.thumbnail);
+      setThumbnail(typeof product.thumbnail === "string" ? product.thumbnail : "");
+      setPreviewImages(Array.isArray(product.previewImages) ? product.previewImages.slice(0, 5) : []);
+      setPreviewInput("");
       setValue("price", product.price);
       setValue("discountPrice", product.discountPrice ?? "");
       setValue("fileType", product.fileType);
       setValue("tags", Array.isArray(product.tags) ? product.tags.join(", ") : "");
-      setValue(
-        "previewImages",
-        Array.isArray(product.previewImages)
-          ? product.previewImages.join(", ")
-          : ""
-      );
       setValue("description", product.description);
 
       setEditing(id);
@@ -182,6 +207,12 @@ export default function SellerProductManager() {
 
     if (!editing && (!file || !file.size)) {
       toast.error("Product file is required");
+      return;
+    }
+
+    const thumbnailValue = String(fd.get("thumbnail") || "").trim();
+    if (!thumbnailValue) {
+      toast.error("Thumbnail image is required");
       return;
     }
 
@@ -213,6 +244,9 @@ export default function SellerProductManager() {
 
       form.reset();
       setEditing(null);
+      setThumbnail("");
+      setPreviewImages([]);
+      setPreviewInput("");
       await load();
     } catch (error: any) {
       toast.error(error.message || "Unable to save product");
@@ -235,6 +269,9 @@ export default function SellerProductManager() {
 
   function cancelEdit() {
     formRef.current?.reset();
+    setThumbnail("");
+    setPreviewImages([]);
+    setPreviewInput("");
     setEditing(null);
   }
 
@@ -279,13 +316,35 @@ export default function SellerProductManager() {
             className="rounded-lg border bg-background p-3"
           />
 
-          <input
-            name="thumbnail"
-            required
-            type="url"
-            placeholder="Thumbnail image URL"
-            className="rounded-lg border bg-background p-3"
-          />
+          <div className="space-y-2 md:col-span-2">
+            <label className="block text-sm font-medium">Thumbnail image (required)</label>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="aspect-[4/3] w-full max-w-48 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                <SafeImage
+                  src={thumbnail}
+                  alt="Thumbnail preview"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <Input
+                  type="url"
+                  value={thumbnail}
+                  onChange={(e) => setThumbnail(e.target.value)}
+                  placeholder="https://..."
+                  disabled={busy}
+                />
+                <div>
+                  <ImageUploadButton
+                    label="Upload thumbnail"
+                    onUploaded={setThumbnail}
+                    disabled={busy}
+                  />
+                </div>
+                <input type="hidden" name="thumbnail" value={thumbnail} />
+              </div>
+            </div>
+          </div>
 
           <input
             name="price"
@@ -320,12 +379,57 @@ export default function SellerProductManager() {
             className="rounded-lg border bg-background p-3"
           />
 
-          <input
-            name="previewImages"
-            required={!editing}
-            placeholder="Preview image URLs separated by commas"
-            className="rounded-lg border bg-background p-3 md:col-span-2"
-          />
+          <div className="space-y-2 md:col-span-2">
+            <label className="block text-sm font-medium">Preview images (max 5)</label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                type="url"
+                value={previewInput}
+                onChange={(e) => setPreviewInput(e.target.value)}
+                placeholder="https://..."
+                disabled={busy || previewImages.length >= 5}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => addPreview(previewInput)}
+                disabled={busy || previewImages.length >= 5}
+              >
+                Add
+              </Button>
+              <ImageUploadButton
+                label="Upload"
+                onUploaded={addPreview}
+                disabled={busy || previewImages.length >= 5}
+              />
+            </div>
+            {previewImages.length > 0 && (
+              <div className="flex flex-wrap gap-3">
+                {previewImages.map((src, index) => (
+                  <div
+                    key={`${src}-${index}`}
+                    className="relative size-24 overflow-hidden rounded-lg border bg-muted"
+                  >
+                    <SafeImage
+                      src={src}
+                      alt={`Preview ${index + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePreview(index)}
+                      aria-label={`Remove preview image ${index + 1}`}
+                      className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-destructive shadow"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">{previewImages.length}/5 preview images</p>
+            <input type="hidden" name="previewImages" value={previewImages.join(", ")} />
+          </div>
 
           <textarea
             name="description"
@@ -430,36 +534,48 @@ export default function SellerProductManager() {
 
               return (
                 <article key={id} className="rounded-xl border bg-card p-5">
-                  <h3 className="font-bold">{product.name}</h3>
+                  <div className="flex flex-col gap-4 sm:flex-row">
+                    <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-40">
+                      <SafeImage
+                        src={product.thumbnail}
+                        alt={product.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
 
-                  <p className="mt-2">Price: ${product.price}</p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold">{product.name}</h3>
 
-                  <p className="mt-2">
-                    Status: <strong>{product.status}</strong>
-                  </p>
+                      <p className="mt-2">Price: ${product.price}</p>
 
-                  {product.rejectionReason && (
-                    <p className="mt-2 text-sm text-red-500">
-                      Rejection reason: {product.rejectionReason}
-                    </p>
-                  )}
+                      <p className="mt-2">
+                        Status: <strong>{product.status}</strong>
+                      </p>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      onClick={() => editProduct(id)}
-                      disabled={busy || !id}
-                      className="rounded-lg border px-4 py-2 disabled:opacity-50"
-                    >
-                      Edit
-                    </button>
+                      {product.rejectionReason && (
+                        <p className="mt-2 text-sm text-red-500">
+                          Rejection reason: {product.rejectionReason}
+                        </p>
+                      )}
 
-                    <button
-                      onClick={() => archive(id)}
-                      disabled={busy || !id}
-                      className="rounded-lg border px-4 py-2 text-red-500 disabled:opacity-50"
-                    >
-                      Archive
-                    </button>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button
+                          onClick={() => editProduct(id)}
+                          disabled={busy || !id}
+                          className="rounded-lg border px-4 py-2 disabled:opacity-50"
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          onClick={() => archive(id)}
+                          disabled={busy || !id}
+                          className="rounded-lg border px-4 py-2 text-red-500 disabled:opacity-50"
+                        >
+                          Archive
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </article>
               );

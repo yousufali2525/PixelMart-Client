@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { AlertCircle, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { api, endpoints } from "@/lib/api";
 
 type Recommendation = {
@@ -116,9 +117,9 @@ export default function RecommendationsPage() {
               whileHover={{ y: -4 }}
               className="flex h-full flex-col overflow-hidden rounded-xl border bg-card"
             >
-              {product.thumbnail && (
-                <img src={product.thumbnail} alt={product.name} className="aspect-video w-full bg-muted object-cover" />
-              )}
+              <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+                <SafeImage src={product.thumbnail} alt={product.name} className="h-full w-full object-cover" />
+              </div>
               <div className="flex flex-1 flex-col p-5">
                 {product.categoryName && <p className="text-xs font-medium text-primary">{product.categoryName}</p>}
                 <h2 className="mt-2 text-lg font-bold">{product.name}</h2>

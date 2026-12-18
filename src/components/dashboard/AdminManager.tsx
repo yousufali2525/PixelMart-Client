@@ -5,6 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, endpoints } from "@/lib/api";
 import { pageRange, readPagination, type PaginationMeta } from "@/lib/pagination";
 import { Pagination } from "@/components/shared/Pagination";
+import { Avatar } from "@/components/shared/Avatar";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -233,13 +235,33 @@ export default function AdminManager({ type }: Props) {
             return (
               <article key={id || index} className="rounded-xl border p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="break-words font-bold">{String(name)}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{String(item.email ?? item.sellerName ?? item.userId ?? "")}</p>
-                    <p className="mt-2 text-sm">Status: <strong>{String(status)}</strong></p>
-                    <p className="text-sm">{String(item.fullName ?? item.buyerName ?? "")}</p>
-                    {item.price !== undefined && <p>Price: ${String(item.price)}</p>}
-                    {Boolean(item.rejectionReason) && <p className="text-sm text-destructive">{String(item.rejectionReason)}</p>}
+                  <div className="flex min-w-0 items-start gap-3">
+                    {type === "products" && typeof item.thumbnail === "string" && item.thumbnail ? (
+                      <div className="aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                        <SafeImage src={item.thumbnail} alt={String(name)} className="h-full w-full object-cover" />
+                      </div>
+                    ) : null}
+                    {type === "users" ? (
+                      <Avatar
+                        src={
+                          typeof item.image === "string"
+                            ? item.image
+                            : typeof item.photo === "string"
+                              ? item.photo
+                              : ""
+                        }
+                        name={String(name)}
+                        size="md"
+                      />
+                    ) : null}
+                    <div className="min-w-0">
+                      <h3 className="break-words font-bold">{String(name)}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{String(item.email ?? item.sellerName ?? item.userId ?? "")}</p>
+                      <p className="mt-2 text-sm">Status: <strong>{String(status)}</strong></p>
+                      <p className="text-sm">{String(item.fullName ?? item.buyerName ?? "")}</p>
+                      {item.price !== undefined && <p>Price: ${String(item.price)}</p>}
+                      {Boolean(item.rejectionReason) && <p className="text-sm text-destructive">{String(item.rejectionReason)}</p>}
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {type === "products" && <>

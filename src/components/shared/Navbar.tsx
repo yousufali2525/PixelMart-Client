@@ -8,10 +8,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
 
 export function Navbar() {
-  const { isAuthenticated, isLoading, role } = useAuth();
+  const { isAuthenticated, isLoading, role, user } = useAuth();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -46,9 +47,12 @@ export function Navbar() {
         </Link>
       ))}
       {isLoading ? null : isAuthenticated ? (
-        <Button variant="outline" onClick={logout}>
-          Logout
-        </Button>
+        <div className="flex items-center gap-2">
+          <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
+          <Button variant="outline" onClick={logout}>
+            Logout
+          </Button>
+        </div>
       ) : (
         <>
           <Link href="/login" onClick={() => setOpen(false)} className={buttonVariants({ variant: "outline" })}>

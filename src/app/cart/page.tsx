@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { api, endpoints } from "@/lib/api";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { useCart } from "@/store/cart";
 import type { ApiResponse } from "@/types";
 
@@ -191,11 +192,13 @@ export default function CartPage() {
                 key={item.id}
                 className="flex flex-wrap items-center gap-4 rounded-xl border p-4"
               >
-                <img
-                  src={item.thumbnail}
-                  alt={item.name}
-                  className="h-20 w-20 rounded-lg object-cover"
-                />
+                <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                  <SafeImage
+                    src={item.thumbnail}
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
 
                 <div className="min-w-0 flex-1">
                   <h2 className="font-semibold">{item.name}</h2>

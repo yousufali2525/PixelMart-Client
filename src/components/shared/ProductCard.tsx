@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { GitCompareArrows, ImageOff, Star } from "lucide-react";
+import { GitCompareArrows, Star } from "lucide-react";
 import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useCompare } from "@/store/compare";
-import { MediaImage } from "./MediaImage";
+import { SafeImage } from "./SafeImage";
 import { WishlistButton } from "./WishlistButton";
 import type { Product } from "@/types";
 
@@ -49,16 +49,10 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
     <Card className={cn("flex h-full flex-col gap-0 overflow-hidden py-0", className)}>
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <Link href={link} className="block h-full w-full">
-          <MediaImage
+          <SafeImage
             src={product.thumbnail}
             alt={product.name}
             className="h-full w-full object-cover"
-            fallback={
-              <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-                <ImageOff className="size-8" aria-hidden="true" />
-                <span className="text-xs font-medium">No image available</span>
-              </div>
-            }
           />
         </Link>
         <Badge variant="secondary" className="absolute left-3 top-3">

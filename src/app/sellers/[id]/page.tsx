@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { api, endpoints } from "@/lib/api";
+import { Avatar } from "@/components/shared/Avatar";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function SellerProfilePage() {
@@ -16,9 +18,19 @@ export default function SellerProfilePage() {
     let active = true;
     api.get(endpoints.sellers.byId(params.id))
       .then((response) => {
-        const result = response as Record<string, unknown>;
+        const result = response as {
+          data?: { seller?: Record<string, unknown>; products?: Record<string, unknown>[] } | Record<string, unknown>;
+        };
         const data = (result.data ?? response) as Record<string, unknown>;
-        if (active) setSeller(data);
+        const profile = (data.seller && typeof data.seller === "object"
+          ? data.seller
+          : data) as Record<string, unknown>;
+        const products = Array.isArray(data.products)
+          ? data.products
+          : Array.isArray(profile.products)
+            ? profile.products
+            : [];
+        if (active) setSeller({ ...profile, products });
       })
       .catch((err) => { if (active) setError(err instanceof Error ? err.message : "Seller not found."); })
       .finally(() => { if (active) setLoading(false); });
@@ -32,15 +44,17 @@ export default function SellerProfilePage() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-12">
       <Card><CardContent className="flex flex-wrap items-center gap-5 p-8">
-        {typeof seller.image === "string" && <img src={seller.image} alt="" className="h-20 w-20 rounded-full object-cover" />}
-        <div><h1 className="text-3xl font-bold">{String(seller.storeName ?? seller.name ?? "Seller")}</h1><p className="mt-2 text-muted-foreground">{String(seller.storeDescription ?? seller.bio ?? "")}</p></div>
+        <Avatar src={typeof seller.image === "string" ? seller.image : ""} name={String(seller.storeName ?? seller.name ?? "Seller")} size="xl" />
+        <div><h1 className="text-3xl font-bold">{String(seller.storeName ?? seller.name ?? "Seller")}</h1><p className="mt-2 text-muted-foreground">{String(seller.bio ?? seller.storeDescription ?? "")}</p></div>
       </CardContent></Card>
       <h2 className="mb-5 mt-10 text-2xl font-bold">Products</h2>
       {products.length === 0 ? <p className="text-muted-foreground">No published products found.</p> : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product, index) => (
             <Link key={String(product.id ?? product._id ?? index)} href={`/products/${String(product.id ?? product._id)}`} className="rounded-xl border p-4 transition hover:shadow-lg">
-              {typeof product.thumbnail === "string" && <img src={product.thumbnail} alt="" className="mb-3 aspect-video w-full rounded-lg object-cover" />}
+              <div className="mb-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted">
+                <SafeImage src={typeof product.thumbnail === "string" ? product.thumbnail : ""} alt={String(product.name ?? "Digital product")} className="h-full w-full object-cover" />
+              </div>
               <h3 className="font-semibold">{String(product.name ?? "Digital product")}</h3>
               <p className="mt-2 font-bold">${Number(product.discountPrice ?? product.price ?? 0).toFixed(2)}</p>
             </Link>

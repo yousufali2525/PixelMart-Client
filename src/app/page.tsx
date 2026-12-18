@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ArrowRight, Download, ShieldCheck, Sparkles, Store } from "lucide-react";
-import { MediaImage } from "@/components/shared/MediaImage";
+import { Avatar } from "@/components/shared/Avatar";
 import { ProductCard } from "@/components/shared/ProductCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,12 +15,12 @@ import type { ApiResponse, Product, Review } from "@/types";
 type Creator = { sellerId: string; name: string; image: string; productCount: number };
 
 const assetTypes = [
-  "Website Templates",
-  "UI Kits",
-  "Source Code",
-  "Graphics",
-  "E-books",
-  "Presentations",
+  { title: "Website Templates", image: "/hero/templates.svg" },
+  { title: "UI Kits", image: "/hero/ui-kits.svg" },
+  { title: "Source Code", image: "/hero/source-code.svg" },
+  { title: "Graphics", image: "/hero/graphics.svg" },
+  { title: "E-books", image: "/hero/ebooks.svg" },
+  { title: "Presentations", image: "/hero/presentations.svg" },
 ];
 
 const reasons = [
@@ -101,14 +102,15 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="overflow-hidden bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-20">
+      <section className="relative overflow-hidden bg-[#031a1a] bg-cover bg-center text-white" style={{ backgroundImage: "url('/hero/hero-bg.jpg')" }}>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#031a1a]/90 to-[#031a1a]/40" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary-foreground/80">Digital Marketplace</p>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80">Digital Marketplace</p>
             <h1 className="font-heading text-4xl font-bold leading-tight md:text-5xl">
               Premium digital products from independent creators
             </h1>
-            <p className="mt-4 max-w-xl text-base text-primary-foreground/85">
+            <p className="mt-4 max-w-xl text-base text-white/85">
               Discover templates, UI kits, code, graphics, and more. Buy with confidence and download instantly.
             </p>
             <form action="/explore" className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -133,10 +135,24 @@ export default function HomePage() {
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.1 }}>
             <div className="grid grid-cols-2 gap-3">
-              {assetTypes.map((type) => (
-                <div key={type} className="flex min-h-24 items-end rounded-xl bg-background/95 p-4 font-semibold text-foreground shadow-sm">
-                  <span>{type}</span>
-                </div>
+              {assetTypes.map(({ title, image }) => (
+                <motion.div key={title} whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Link
+                    href={`/explore?search=${encodeURIComponent(title)}`}
+                    className="group relative block aspect-[4/3] overflow-hidden rounded-xl shadow-sm"
+                  >
+                    <Image
+                      src={image}
+                      alt={title}
+                      fill
+                      unoptimized
+                      sizes="(min-width: 768px) 220px, 45vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <span className="absolute bottom-3 left-3 right-3 text-sm font-semibold text-white md:text-base">{title}</span>
+                  </Link>
+                </motion.div>
               ))}
             </div>
           </motion.div>
@@ -152,18 +168,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
             {creators.map((creator) => (
               <Link key={creator.sellerId} href={`/sellers/${creator.sellerId}`} className="group rounded-xl border p-4 text-center transition-colors hover:border-primary">
-                <div className="mx-auto size-20 overflow-hidden rounded-full ring-2 ring-background">
-                  <MediaImage
-                    src={creator.image}
-                    alt={creator.name}
-                    className="size-full rounded-full object-cover"
-                    fallback={
-                      <div className="flex size-full items-center justify-center rounded-full bg-muted text-lg font-semibold text-muted-foreground">
-                        {creator.name.charAt(0).toUpperCase() || "?"}
-                      </div>
-                    }
-                  />
-                </div>
+                <Avatar src={creator.image} name={creator.name} size="xl" className="mx-auto ring-2 ring-background" />
                 <p className="mt-3 font-semibold text-foreground group-hover:text-primary">{creator.name}</p>
                 <p className="text-sm text-muted-foreground">{creator.productCount} products</p>
               </Link>
@@ -197,18 +202,7 @@ export default function HomePage() {
             {reviews.slice(0, 4).map((review) => (
               <motion.blockquote key={review.id} whileHover={{ y: -2 }} className="rounded-xl border bg-muted/30 p-6">
                 <div className="flex items-start gap-4">
-                  <div className="size-11 shrink-0 overflow-hidden rounded-full">
-                    <MediaImage
-                      src={review.buyerImage}
-                      alt={review.buyerName}
-                      className="size-full rounded-full object-cover"
-                      fallback={
-                        <div className="flex size-full items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                          {(review.buyerName || "B").charAt(0).toUpperCase()}
-                        </div>
-                      }
-                    />
-                  </div>
+                  <Avatar src={review.buyerImage} name={review.buyerName} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm leading-7 text-foreground">"{review.comment}"</p>
                     <footer className="mt-4 text-sm text-muted-foreground">

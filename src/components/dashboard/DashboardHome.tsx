@@ -66,7 +66,7 @@ const configurations: Record<DashboardRole, {
       { label: "Sales", description: "Review your product sales.", href: "/dashboard/seller/sales", icon: BarChart3 },
       { label: "Earnings", description: "Track your seller earnings.", href: "/dashboard/seller/earnings", icon: CreditCard },
       { label: "Reviews", description: "See feedback on your products.", href: "/dashboard/seller/reviews", icon: Star },
-      { label: "Store Profile", description: "Manage your account profile.", href: "/dashboard/profile", icon: Settings },
+      { label: "Store Profile", description: "Manage your account profile.", href: "/dashboard/seller/profile", icon: Settings },
     ],
   },
   admin: {

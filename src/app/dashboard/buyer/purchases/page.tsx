@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw, ShoppingBag, Download } from "lucide-react";
 import { api, endpoints } from "@/lib/api";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -167,13 +168,13 @@ export default function PurchasesPage() {
                       key={item.productId}
                       className="flex items-center gap-4"
                     >
-                      {item.thumbnail && (
-                        <img
+                      <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        <SafeImage
                           src={item.thumbnail}
                           alt={item.name}
-                          className="h-14 w-14 rounded-lg object-cover"
+                          className="h-full w-full object-cover"
                         />
-                      )}
+                      </div>
 
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{item.name}</p>

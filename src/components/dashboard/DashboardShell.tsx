@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { useAuthContext } from "@/components/providers/AuthProvider";
+import { Avatar } from "@/components/shared/Avatar";
 import { Logo } from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,7 @@ const menus: Record<Role, { label: string; href: string; icon: React.ElementType
     { label: "Sales", href: "/dashboard/seller/sales", icon: BarChart3 },
     { label: "Earnings", href: "/dashboard/seller/earnings", icon: CreditCard },
     { label: "Reviews", href: "/dashboard/seller/reviews", icon: MessageSquare },
-    { label: "My Profile", href: "/dashboard/profile", icon: Settings },
+    { label: "My Profile", href: "/dashboard/seller/profile", icon: Settings },
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
@@ -134,7 +135,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </nav>
 
           <div className="border-t p-4">
-            <div className="mb-3 truncate text-sm font-medium">{user?.name || user?.email}</div>
+            <div className="mb-3 flex items-center gap-3">
+              <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
+              <div className="min-w-0 truncate text-sm font-medium">{user?.name || user?.email}</div>
+            </div>
             <Button variant="outline" className="w-full justify-start" onClick={logout}>
               <LogOut className="mr-2 size-4" /> Logout
             </Button>
@@ -162,7 +166,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 </span>
               </div>
             </div>
-            <div className="hidden text-sm font-medium sm:block">{user?.name || user?.email}</div>
+            <div className="hidden items-center gap-2 sm:flex">
+              <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
+              <span className="text-sm font-medium">{user?.name || user?.email}</span>
+            </div>
           </div>
 
           <main className="min-w-0 p-3 sm:p-5 lg:p-7">{children}</main>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GitCompareArrows, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { cn } from "@/lib/utils";
 import { MAX_COMPARE_ITEMS, useCompare } from "@/store/compare";
 
@@ -32,11 +33,13 @@ export function CompareBar() {
                 key={item.id}
                 className="flex shrink-0 items-center gap-2 rounded-lg border bg-background px-2 py-1.5"
               >
-                <img
-                  src={item.thumbnail}
-                  alt=""
-                  className="size-8 rounded object-cover"
-                />
+                <div className="size-8 shrink-0 overflow-hidden rounded bg-muted">
+                  <SafeImage
+                    src={item.thumbnail}
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
                 <span className="max-w-24 truncate text-xs font-medium" title={item.name}>
                   {item.name}
                 </span>
