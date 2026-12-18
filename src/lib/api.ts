@@ -101,6 +101,7 @@ export const endpoints = {
     trending: "/api/products/trending",
     recent: "/api/products/recent",
     creators: "/api/products/creators",
+    compare: "/api/products/compare",
     detail: (id: string) => `/api/products/${id}`,
     mine: "/api/products/seller/mine",
     detailForSeller: (id: string) => `/api/products/seller/${id}`,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GitCompareArrows, Star } from "lucide-react";
+import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +33,17 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
 
   const inCompare = hydrated && compare.items.some((item) => item.id === product.id);
 
+  function handleCompare() {
+    const result = compare.toggle(product);
+    if (result === "limit") {
+      toast.info("You can compare up to 3 products at a time");
+    } else if (result === "added") {
+      toast.success("Added to comparison");
+    } else {
+      toast.success("Removed from comparison");
+    }
+  }
+
   return (
     <Card className={cn("flex h-full flex-col gap-0 overflow-hidden py-0", className)}>
       <div className="relative aspect-[4/3] bg-muted">
@@ -47,7 +59,7 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
             type="button"
             aria-label={inCompare ? "Remove from comparison" : "Add to comparison"}
             title={inCompare ? "Remove from comparison" : "Add to comparison"}
-            onClick={() => compare.toggle(product)}
+            onClick={handleCompare}
             className={cn(
               "flex size-8 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:text-primary",
               inCompare && "border-primary text-primary"
