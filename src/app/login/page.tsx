@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLoading } from "@/components/guards/AuthLoading";
 import { Logo } from "@/components/shared/Logo";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { useAuth } from "@/hooks/useAuth";
 import { signIn, signOut } from "@/lib/auth-client";
 
@@ -201,10 +202,9 @@ function LoginForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}

@@ -13,6 +13,7 @@ import { AuthLoading } from "@/components/guards/AuthLoading";
 import { Avatar } from "@/components/shared/Avatar";
 import { ImageUploadButton } from "@/components/shared/ImageUploadButton";
 import { Logo } from "@/components/shared/Logo";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { useAuth } from "@/hooks/useAuth";
 import { signIn, signUp } from "@/lib/auth-client";
 
@@ -293,10 +294,9 @@ function RegisterForm() {
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 placeholder="Create a password"
                 value={values.password}
