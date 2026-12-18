@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ArrowRight, Download, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { MediaImage } from "@/components/shared/MediaImage";
 import { ProductCard } from "@/components/shared/ProductCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -151,13 +152,18 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
             {creators.map((creator) => (
               <Link key={creator.sellerId} href={`/sellers/${creator.sellerId}`} className="group rounded-xl border p-4 text-center transition-colors hover:border-primary">
-                {creator.image ? (
-                  <img src={creator.image} alt={creator.name} className="mx-auto size-20 rounded-full object-cover ring-2 ring-background" />
-                ) : (
-                  <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-muted text-lg font-semibold text-muted-foreground">
-                    {creator.name.charAt(0).toUpperCase()}
-                  </div>
-                )}
+                <div className="mx-auto size-20 overflow-hidden rounded-full ring-2 ring-background">
+                  <MediaImage
+                    src={creator.image}
+                    alt={creator.name}
+                    className="size-full rounded-full object-cover"
+                    fallback={
+                      <div className="flex size-full items-center justify-center rounded-full bg-muted text-lg font-semibold text-muted-foreground">
+                        {creator.name.charAt(0).toUpperCase() || "?"}
+                      </div>
+                    }
+                  />
+                </div>
                 <p className="mt-3 font-semibold text-foreground group-hover:text-primary">{creator.name}</p>
                 <p className="text-sm text-muted-foreground">{creator.productCount} products</p>
               </Link>
@@ -190,10 +196,26 @@ export default function HomePage() {
           <div className="grid gap-4 md:grid-cols-2">
             {reviews.slice(0, 4).map((review) => (
               <motion.blockquote key={review.id} whileHover={{ y: -2 }} className="rounded-xl border bg-muted/30 p-6">
-                <p className="text-sm leading-7 text-foreground">"{review.comment}"</p>
-                <footer className="mt-4 text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{review.buyerName}</span> rated {review.rating}/5 for {review.productName}
-                </footer>
+                <div className="flex items-start gap-4">
+                  <div className="size-11 shrink-0 overflow-hidden rounded-full">
+                    <MediaImage
+                      src={review.buyerImage}
+                      alt={review.buyerName}
+                      className="size-full rounded-full object-cover"
+                      fallback={
+                        <div className="flex size-full items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                          {(review.buyerName || "B").charAt(0).toUpperCase()}
+                        </div>
+                      }
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm leading-7 text-foreground">"{review.comment}"</p>
+                    <footer className="mt-4 text-sm text-muted-foreground">
+                      <span className="font-medium text-foreground">{review.buyerName}</span> rated {review.rating}/5 for {review.productName}
+                    </footer>
+                  </div>
+                </div>
               </motion.blockquote>
             ))}
           </div>
