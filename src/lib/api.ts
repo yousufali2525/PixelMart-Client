@@ -1,5 +1,11 @@
-import { env } from "./env";
 import type { ApiErrorShape } from "@/types";
+
+function getBaseUrl(): string {
+  if (typeof window === "undefined") {
+    return (process.env.API_PROXY_TARGET ?? "").replace(/\/$/, "");
+  }
+  return "";
+}
 
 export class ApiError extends Error {
   status: number;
@@ -33,7 +39,7 @@ export async function apiRequest<T>(
     finalBody = JSON.stringify(body);
   }
 
-  const res = await fetch(`${env.apiUrl}${path}`, {
+  const res = await fetch(`${getBaseUrl()}${path}`, {
     ...rest,
     headers: finalHeaders,
     body: finalBody,
@@ -54,7 +60,7 @@ export async function apiRequest<T>(
 }
 
 async function apiDownload(path: string): Promise<Blob> {
-  const res = await fetch(`${env.apiUrl}${path}`, {
+  const res = await fetch(`${getBaseUrl()}${path}`, {
     method: "GET",
     credentials: "include",
   });

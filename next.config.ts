@@ -1,10 +1,10 @@
 
 import type { NextConfig } from "next";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+const apiProxyTarget = process.env.API_PROXY_TARGET?.replace(/\/$/, "");
 
-if (!apiUrl) {
-  throw new Error("NEXT_PUBLIC_API_URL is not set");
+if (!apiProxyTarget) {
+  throw new Error("API_PROXY_TARGET is not set");
 }
 
 const nextConfig: NextConfig = {
@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
         source: "/api/auth/:path*",
         destination: "https://pixelmart-server.onrender.com/api/auth/:path*",
       },
-      { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
+      { source: "/api/:path*", destination: `${apiProxyTarget}/api/:path*` },
     ];
   },
   turbopack: {
