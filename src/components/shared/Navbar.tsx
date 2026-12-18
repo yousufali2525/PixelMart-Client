@@ -19,6 +19,7 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Home" },
     { href: "/explore", label: "Explore Products" },
+    ...(isAuthenticated && role === "buyer" ? [{ href: "/wishlist", label: "Wishlist" }] : []),
     { href: "/become-seller", label: "Become a Seller" },
     ...(isAuthenticated ? [{ href: `/dashboard/${role}`, label: "Dashboard" }] : []),
   ];

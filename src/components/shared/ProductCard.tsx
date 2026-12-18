@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { GitCompareArrows, Heart, Star } from "lucide-react";
+import { GitCompareArrows, Star } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useCompare } from "@/store/compare";
-import { useWishlist } from "@/store/wishlist";
+import { WishlistButton } from "./WishlistButton";
 import type { Product } from "@/types";
 
 interface ProductCardProps {
@@ -24,14 +24,12 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 export function ProductCard({ product, className, action, href }: ProductCardProps) {
   const link = href ?? `/products/${product.id}`;
   const [hydrated, setHydrated] = useState(false);
-  const wishlist = useWishlist();
   const compare = useCompare();
 
   useEffect(() => {
     setHydrated(true);
   }, []);
 
-  const inWishlist = hydrated && wishlist.items.some((item) => item.id === product.id);
   const inCompare = hydrated && compare.items.some((item) => item.id === product.id);
 
   return (
@@ -44,18 +42,7 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
           {product.categoryName}
         </Badge>
         <div className="absolute right-3 top-3 flex gap-2">
-          <button
-            type="button"
-            aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-            title={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-            onClick={() => wishlist.toggle(product)}
-            className={cn(
-              "flex size-8 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:text-primary",
-              inWishlist && "border-primary text-primary"
-            )}
-          >
-            <Heart className={cn("size-4", inWishlist && "fill-current")} />
-          </button>
+          <WishlistButton product={product} />
           <button
             type="button"
             aria-label={inCompare ? "Remove from comparison" : "Add to comparison"}

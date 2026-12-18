@@ -128,6 +128,12 @@ export const endpoints = {
       `/api/orders/download/${productId}`,
   },
 
+  wishlist: {
+    list: "/api/wishlist",
+    add: (productId: string) => `/api/wishlist/${encodeURIComponent(productId)}`,
+    remove: (productId: string) => `/api/wishlist/${encodeURIComponent(productId)}`,
+  },
+
   reviews: {
     latest: "/api/reviews/latest",
     byProduct: (productId: string) =>

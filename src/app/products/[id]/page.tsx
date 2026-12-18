@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { api, endpoints } from "@/lib/api";
+import { WishlistButton } from "@/components/shared/WishlistButton";
 import { useCart } from "@/store/cart";
 import type { ApiResponse, Product } from "@/types";
 import ReviewPanel from "@/components/products/ReviewPanel";
@@ -138,6 +139,7 @@ export default function ProductDetailsPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button onClick={() => purchase(true)}>Buy Now</Button>
             <Button variant="outline" onClick={() => purchase(false)}>Add to Cart</Button>
+            <WishlistButton product={product} variant="full" />
           </div>
 
           <Card className="mt-6">
