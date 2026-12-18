@@ -1,3 +1,4 @@
+
 import type { NextConfig } from "next";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -27,6 +28,8 @@ function hostPattern(value: string | undefined): RemotePattern | null {
 const remotePatterns: RemotePattern[] = [
   { protocol: "https", hostname: "i.ibb.co", pathname: "/**" },
   { protocol: "https", hostname: "ibb.co", pathname: "/**" },
+  { protocol: "https", hostname: "picsum.photos", pathname: "/**" },
+  { protocol: "https", hostname: "fastly.picsum.photos", pathname: "/**" },
   { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
   ...([hostPattern(apiUrl), hostPattern(appUrl)].filter(Boolean) as RemotePattern[]),
 ];
