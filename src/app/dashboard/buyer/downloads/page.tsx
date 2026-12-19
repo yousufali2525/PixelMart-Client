@@ -18,7 +18,7 @@ type DownloadItem = {
 export default function DownloadsPage() {
   const [items, setItems] = useState<DownloadItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState("");
+  const [busyIds, setBusyIds] = useState<string[]>([]);
   const [error, setError] = useState("");
 
   async function load() {
@@ -40,7 +40,8 @@ export default function DownloadsPage() {
   useEffect(() => { void load(); }, []);
 
   async function download(productId: string, name: string) {
-    setBusy(productId);
+    if (busyIds.includes(productId)) return;
+    setBusyIds((prev) => [...prev, productId]);
     try {
       const blob = await api.download(endpoints.orders.download(productId));
       const url = URL.createObjectURL(blob);
@@ -54,7 +55,7 @@ export default function DownloadsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Download failed.");
     } finally {
-      setBusy("");
+      setBusyIds((prev) => prev.filter((id) => id !== productId));
     }
   }
 
@@ -62,7 +63,14 @@ export default function DownloadsPage() {
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10">
       <div className="mb-8 flex items-center justify-between gap-4">
         <div><h1 className="text-3xl font-bold">My Downloads</h1><p className="mt-2 text-muted-foreground">Access your purchased digital files.</p></div>
-        <Button variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button>
+        <Button variant="outline" onClick={() => void load()} disabled={loading || busyIds.length > 0}>
+          {loading ? (
+            <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          ) : (
+            <RefreshCw className="mr-2 h-4 w-4" />
+          )}
+          {loading ? "Refreshing..." : "Refresh"}
+        </Button>
       </div>
       {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
       {loading ? <p>Loading downloads...</p> : items.length === 0 ? (
@@ -75,8 +83,13 @@ export default function DownloadsPage() {
                 <SafeImage src={item.thumbnail} alt={item.name ?? "Digital product"} className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0 flex-1"><h2 className="truncate font-semibold">{item.name ?? "Digital product"}</h2><p className="text-sm text-muted-foreground">{item.fileType ?? "Digital file"}</p></div>
-              <Button size="sm" disabled={busy === item.productId || item.available === false} onClick={() => void download(item.productId, item.name ?? "download")}>
-                <Download className="mr-2 h-4 w-4" />{busy === item.productId ? "Downloading" : "Download"}
+              <Button size="sm" disabled={busyIds.includes(item.productId) || item.available === false} onClick={() => void download(item.productId, item.name ?? "download")}>
+                {busyIds.includes(item.productId) ? (
+                  <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                {busyIds.includes(item.productId) ? "Downloading..." : "Download"}
               </Button>
             </CardContent></Card>
           ))}

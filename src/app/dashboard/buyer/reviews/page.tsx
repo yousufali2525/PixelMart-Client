@@ -40,6 +40,7 @@ export default function BuyerReviewsPage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -113,6 +114,7 @@ export default function BuyerReviewsPage() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     if (!editingId && !productId) {
       toast.error("Choose a product to review");
       return;
@@ -140,8 +142,9 @@ export default function BuyerReviewsPage() {
   }
 
   async function remove(id: string) {
+    if (deletingIds.includes(id)) return;
     if (!confirm("Delete this review?")) return;
-    setBusy(true);
+    setDeletingIds((prev) => [...prev, id]);
     try {
       await api.delete(endpoints.reviews.byId(id));
       toast.success("Review deleted");
@@ -150,7 +153,7 @@ export default function BuyerReviewsPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to delete review");
     } finally {
-      setBusy(false);
+      setDeletingIds((prev) => prev.filter((item) => item !== id));
     }
   }
 
@@ -162,7 +165,12 @@ export default function BuyerReviewsPage() {
           <p className="mt-2 text-muted-foreground">Create, update, and delete reviews for your purchases.</p>
         </div>
         <Button variant="outline" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="mr-2 size-4" /> Refresh
+          {loading ? (
+            <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          ) : (
+            <RefreshCw className="mr-2 size-4" />
+          )}
+          {loading ? "Refreshing..." : "Refresh"}
         </Button>
       </div>
 
@@ -202,8 +210,13 @@ export default function BuyerReviewsPage() {
               </select>
             </div>
             <div className="flex items-end justify-end gap-3 sm:col-span-2">
-              {editingId && <Button type="button" variant="outline" onClick={reset}>Cancel</Button>}
-              <Button type="submit" disabled={busy}>{busy ? "Saving..." : editingId ? "Update Review" : "Submit Review"}</Button>
+              {editingId && <Button type="button" variant="outline" onClick={reset} disabled={busy}>Cancel</Button>}
+              <Button type="submit" disabled={busy}>
+                {busy && (
+                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                )}
+                {busy ? "Saving..." : editingId ? "Update Review" : "Submit Review"}
+              </Button>
             </div>
             <div className="space-y-2 sm:col-span-2">
               <label className="text-sm font-medium" htmlFor="comment">Comment</label>
@@ -248,8 +261,13 @@ export default function BuyerReviewsPage() {
                 </div>
                 <p className="text-sm text-muted-foreground">{review.comment}</p>
                 <div className="flex gap-2 border-t pt-3">
-                  <Button variant="outline" size="sm" onClick={() => startEdit(review)}>Edit</Button>
-                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => void remove(review.id)}>Delete</Button>
+                  <Button variant="outline" size="sm" disabled={deletingIds.includes(review.id)} onClick={() => startEdit(review)}>Edit</Button>
+                  <Button variant="outline" size="sm" className="text-destructive" disabled={deletingIds.includes(review.id)} onClick={() => void remove(review.id)}>
+                    {deletingIds.includes(review.id) && (
+                      <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                    )}
+                    {deletingIds.includes(review.id) ? "Deleting..." : "Delete"}
+                  </Button>
                 </div>
               </CardContent>
             </Card>

@@ -136,6 +136,7 @@ export default function AdminReviewsPage() {
 
   function applySearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
     setPage(1);
     setSearch(searchInput.trim());
     setReloadKey((key) => key + 1);
@@ -161,7 +162,7 @@ export default function AdminReviewsPage() {
 
   async function confirmRemove(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!removeTarget) return;
+    if (!removeTarget || deleting) return;
 
     const trimmedReason = reason.trim();
     if (!trimmedReason) {
@@ -205,8 +206,12 @@ export default function AdminReviewsPage() {
           onClick={() => setReloadKey((key) => key + 1)}
           disabled={loading}
         >
-          <RefreshCw className="mr-2 size-4" />
-          Refresh
+          {loading ? (
+            <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          ) : (
+            <RefreshCw className="mr-2 size-4" />
+          )}
+          {loading ? "Refreshing..." : "Refresh"}
         </Button>
       </div>
 
@@ -233,7 +238,12 @@ export default function AdminReviewsPage() {
             </option>
           ))}
         </select>
-        <Button type="submit">Search</Button>
+        <Button type="submit" disabled={loading}>
+          {loading && (
+            <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          )}
+          {loading ? "Searching..." : "Search"}
+        </Button>
       </form>
 
       {loading ? (
@@ -250,6 +260,7 @@ export default function AdminReviewsPage() {
             <Button
               variant="outline"
               onClick={() => setReloadKey((key) => key + 1)}
+              disabled={loading}
             >
               Try again
             </Button>
@@ -382,6 +393,9 @@ export default function AdminReviewsPage() {
                 Cancel
               </Button>
               <Button type="submit" variant="destructive" disabled={deleting}>
+                {deleting && (
+                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                )}
                 {deleting ? "Removing..." : "Remove review"}
               </Button>
             </DialogFooter>
