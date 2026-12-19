@@ -111,6 +111,7 @@ export const endpoints = {
     detail: (id: string) => `/api/products/${id}`,
     mine: "/api/products/seller/mine",
     detailForSeller: (id: string) => `/api/products/seller/${id}`,
+    uploadLimits: "/api/products/seller/limits",
     adminAll: "/api/products/admin/all",
     adminAction: (id: string, action: string) => `/api/products/admin/${id}/${action}`,
     adminRemove: (id: string) => `/api/products/admin/${id}`,
@@ -154,6 +155,7 @@ export const endpoints = {
     create: (productId: string) =>
       `/api/reviews/product/${productId}`,
     mine: "/api/reviews/my",
+    seller: "/api/reviews/seller",
     byId: (id: string) => `/api/reviews/${id}`,
     all: "/api/reviews/admin/all",
     adminRemove: (id: string) => `/api/reviews/admin/${encodeURIComponent(id)}`,
