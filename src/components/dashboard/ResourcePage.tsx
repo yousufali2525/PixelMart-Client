@@ -72,8 +72,17 @@ export default function ResourcePage({ title, endpoint, description }: Props) {
           <p className="mt-2 text-sm text-muted-foreground">{description ?? "Information from your PixelMart account."}</p>
         </div>
         <Button onClick={() => void load()} disabled={loading} variant="outline">
-          <RefreshCw size={16} className={loading ? "mr-2 animate-spin" : "mr-2"} />
-          Refresh
+          {loading ? (
+            <>
+              <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              Refreshing...
+            </>
+          ) : (
+            <>
+              <RefreshCw size={16} className="mr-2" />
+              Refresh
+            </>
+          )}
         </Button>
       </div>
 

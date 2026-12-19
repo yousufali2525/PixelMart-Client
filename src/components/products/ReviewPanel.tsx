@@ -39,6 +39,7 @@ export default function ReviewPanel({ productId }: { productId: string }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
   const [fetching, setFetching] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -98,6 +99,7 @@ export default function ReviewPanel({ productId }: { productId: string }) {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     if (!isAuthenticated || role !== "buyer") {
       toast.error("Only logged-in buyers can submit reviews");
       return;
@@ -131,8 +133,9 @@ export default function ReviewPanel({ productId }: { productId: string }) {
   }
 
   async function deleteReview(id: string) {
+    if (deletingIds.includes(id)) return;
     if (!confirm("Are you sure you want to delete your review?")) return;
-    setLoading(true);
+    setDeletingIds((prev) => [...prev, id]);
     try {
       await api.delete(endpoints.reviews.byId(id));
       toast.success("Review deleted successfully");
@@ -141,7 +144,7 @@ export default function ReviewPanel({ productId }: { productId: string }) {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to delete review");
     } finally {
-      setLoading(false);
+      setDeletingIds((prev) => prev.filter((item) => item !== id));
     }
   }
 
@@ -192,12 +195,15 @@ export default function ReviewPanel({ productId }: { productId: string }) {
             <button
               type="submit"
               disabled={loading || authLoading}
-              className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
             >
+              {loading && (
+                <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              )}
               {loading ? "Saving..." : editingId ? "Update Review" : "Submit Review"}
             </button>
             {editingId && (
-              <button type="button" onClick={resetForm} disabled={loading} className="rounded-lg border px-5 py-3">
+              <button type="button" onClick={resetForm} disabled={loading || deletingIds.length > 0} className="rounded-lg border px-5 py-3 transition-colors enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent">
                 Cancel Edit
               </button>
             )}
@@ -248,11 +254,14 @@ export default function ReviewPanel({ productId }: { productId: string }) {
                 )}
                 {isMine && (
                   <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-                    <button type="button" onClick={() => startEdit(review)} disabled={loading} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">
+                    <button type="button" onClick={() => startEdit(review)} disabled={loading || deletingIds.includes(review.id)} className="rounded-lg border px-4 py-2 text-sm transition-colors enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent">
                       Edit
                     </button>
-                    <button type="button" onClick={() => deleteReview(review.id)} disabled={loading} className="rounded-lg border px-4 py-2 text-sm text-destructive disabled:opacity-50">
-                      Delete
+                    <button type="button" onClick={() => void deleteReview(review.id)} disabled={loading || deletingIds.includes(review.id)} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm text-destructive transition-colors enabled:hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent">
+                      {deletingIds.includes(review.id) && (
+                        <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                      )}
+                      {deletingIds.includes(review.id) ? "Deleting..." : "Delete"}
                     </button>
                   </div>
                 )}

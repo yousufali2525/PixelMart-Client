@@ -158,6 +158,7 @@ export default function ProfileForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
 
     const nextErrors: ProfileErrors = {};
     const name = values.name.trim();
@@ -361,7 +362,11 @@ export default function ProfileForm() {
             </div>
 
             <Button type="submit" disabled={saving}>
-              <Save className="mr-2 size-4" />
+              {saving ? (
+                <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              ) : (
+                <Save className="mr-2 size-4" />
+              )}
               {saving ? "Saving..." : "Save changes"}
             </Button>
           </div>

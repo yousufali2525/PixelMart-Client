@@ -52,6 +52,8 @@ export default function SellerProductManager() {
   const [meta, setMeta] = useState<PaginationMeta>(fallbackMeta);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [editingBusyIds, setEditingBusyIds] = useState<string[]>([]);
+  const [archivingIds, setArchivingIds] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [thumbnail, setThumbnail] = useState("");
@@ -112,6 +114,7 @@ export default function SellerProductManager() {
 
   function applyFilters(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     const next = new URLSearchParams(query);
     new FormData(e.currentTarget).forEach((value, key) => {
       if (value) next.set(key, String(value));
@@ -156,6 +159,8 @@ export default function SellerProductManager() {
   }, [meta.page, meta.totalPages]);
 
   async function editProduct(id: string) {
+    if (busy || editingBusyIds.includes(id) || archivingIds.includes(id)) return;
+    setEditingBusyIds((prev) => [...prev, id]);
     try {
       const response: any = await api.get(endpoints.products.detailForSeller(id));
       const product = response?.data;
@@ -195,11 +200,14 @@ export default function SellerProductManager() {
       toast.success("Product loaded for editing");
     } catch (error: any) {
       toast.error(error.message || "Unable to load product");
+    } finally {
+      setEditingBusyIds((prev) => prev.filter((item) => item !== id));
     }
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
 
     const form = e.currentTarget;
     const fd = new FormData(form);
@@ -256,14 +264,18 @@ export default function SellerProductManager() {
   }
 
   async function archive(id: string) {
+    if (busy || archivingIds.includes(id) || editingBusyIds.includes(id)) return;
     if (!confirm("Are you sure you want to archive this product?")) return;
 
+    setArchivingIds((prev) => [...prev, id]);
     try {
       await api.delete(endpoints.products.remove(id));
       toast.success("Product archived successfully");
       await load();
     } catch (error: any) {
       toast.error(error.message || "Unable to archive product");
+    } finally {
+      setArchivingIds((prev) => prev.filter((item) => item !== id));
     }
   }
 
@@ -454,8 +466,11 @@ export default function SellerProductManager() {
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
             >
+              {busy && (
+                <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              )}
               {busy
                 ? "Saving..."
                 : editing
@@ -468,7 +483,7 @@ export default function SellerProductManager() {
                 type="button"
                 onClick={cancelEdit}
                 disabled={busy}
-                className="rounded-lg border px-5 py-3"
+                className="rounded-lg border px-5 py-3 transition-colors enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
               >
                 Cancel Edit
               </button>
@@ -482,7 +497,12 @@ export default function SellerProductManager() {
           <h2 className="text-xl font-bold">My Products</h2>
 
           <Button variant="outline" onClick={() => void load()} disabled={loading}>
-            Refresh
+            {loading ? (
+              <>
+                <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                Refreshing...
+              </>
+            ) : "Refresh"}
           </Button>
         </div>
 
@@ -512,7 +532,12 @@ export default function SellerProductManager() {
             ))}
           </select>
 
-          <Button type="submit">Apply filters</Button>
+          <Button type="submit" disabled={loading}>
+            {loading && (
+              <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            )}
+            {loading ? "Applying..." : "Apply filters"}
+          </Button>
         </form>
 
         {!loading && (
@@ -558,23 +583,33 @@ export default function SellerProductManager() {
                         </p>
                       )}
 
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <button
-                          onClick={() => editProduct(id)}
-                          disabled={busy || !id}
-                          className="rounded-lg border px-4 py-2 disabled:opacity-50"
-                        >
-                          Edit
-                        </button>
+                      {product.status !== "archived" && (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void editProduct(id)}
+                            disabled={busy || !id || editingBusyIds.includes(id) || archivingIds.includes(id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 transition-colors enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+                          >
+                            {editingBusyIds.includes(id) && (
+                              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                            )}
+                            {editingBusyIds.includes(id) ? "Loading..." : "Edit"}
+                          </button>
 
-                        <button
-                          onClick={() => archive(id)}
-                          disabled={busy || !id}
-                          className="rounded-lg border px-4 py-2 text-red-500 disabled:opacity-50"
-                        >
-                          Archive
-                        </button>
-                      </div>
+                          <button
+                            type="button"
+                            onClick={() => void archive(id)}
+                            disabled={busy || !id || editingBusyIds.includes(id) || archivingIds.includes(id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-red-500 transition-colors enabled:hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+                          >
+                            {archivingIds.includes(id) && (
+                              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                            )}
+                            {archivingIds.includes(id) ? "Archiving..." : "Archive"}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </article>

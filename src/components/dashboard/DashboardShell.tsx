@@ -51,6 +51,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const router = useRouter();
   const { user, role, isLoading, isAuthenticated, isBlocked } = useAuthContext();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const currentRole = role as Role;
   const profilePage = pathname === "/dashboard/profile";
@@ -81,8 +82,14 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }, [isLoading, isAuthenticated, isBlocked, validRole, profilePage, pathname, currentRole, router]);
 
   async function logout() {
-    await signOut();
-    router.replace("/login");
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await signOut();
+      router.replace("/login");
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   if (isLoading || !isAuthenticated || isBlocked || !validRole) {
@@ -139,8 +146,13 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
               <div className="min-w-0 truncate text-sm font-medium">{user?.name || user?.email}</div>
             </div>
-            <Button variant="outline" className="w-full justify-start" onClick={logout}>
-              <LogOut className="mr-2 size-4" /> Logout
+            <Button variant="outline" className="w-full justify-start" onClick={logout} disabled={loggingOut}>
+              {loggingOut ? (
+                <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              ) : (
+                <LogOut className="mr-2 size-4" />
+              )}
+              {loggingOut ? "Logging out..." : "Logout"}
             </Button>
           </div>
         </aside>

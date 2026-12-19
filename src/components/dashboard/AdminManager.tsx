@@ -57,7 +57,7 @@ export default function AdminManager({ type }: Props) {
   const [items, setItems] = useState<Row[]>([]);
   const [meta, setMeta] = useState<PaginationMeta>(fallbackMeta);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState("");
+  const [busyActions, setBusyActions] = useState<string[]>([]);
 
   const get = (key: string) => params.get(key) ?? "";
 
@@ -98,6 +98,7 @@ export default function AdminManager({ type }: Props) {
 
   function applyFilters(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     const next = new URLSearchParams(query);
     new FormData(e.currentTarget).forEach((value, key) => {
       if (value) next.set(key, String(value));
@@ -119,12 +120,14 @@ export default function AdminManager({ type }: Props) {
   }, [paged, meta.page, meta.totalPages]);
 
   async function action(id: string, actionName: string) {
+    const key = `${id}:${actionName}`;
+    if (busyActions.some((item) => item.startsWith(`${id}:`))) return;
     const reason = actionName === "reject" ? prompt("Enter rejection reason (minimum 5 characters):") : undefined;
     if (actionName === "reject" && (!reason || reason.trim().length < 5)) return;
     if (actionName === "delete" && !confirm("Permanently delete this product?")) return;
     if (actionName === "block" && !confirm("Block this user?")) return;
 
-    setBusy(id + actionName);
+    setBusyActions((prev) => [...prev, key]);
     try {
       if (type === "products") {
         if (actionName === "delete") await api.delete(endpoints.products.adminRemove(id));
@@ -146,7 +149,7 @@ export default function AdminManager({ type }: Props) {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Action failed");
     } finally {
-      setBusy("");
+      setBusyActions((prev) => prev.filter((item) => item !== key));
     }
   }
 
@@ -162,7 +165,12 @@ export default function AdminManager({ type }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">{title}</h2>
         <Button variant="outline" onClick={() => void load()} disabled={loading}>
-          Refresh
+          {loading ? (
+            <>
+              <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              Refreshing...
+            </>
+          ) : "Refresh"}
         </Button>
       </div>
 
@@ -211,7 +219,12 @@ export default function AdminManager({ type }: Props) {
             ))}
           </select>
 
-          <Button type="submit">Apply filters</Button>
+          <Button type="submit" disabled={loading}>
+            {loading && (
+              <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            )}
+            {loading ? "Applying..." : "Apply filters"}
+          </Button>
         </form>
       )}
 
@@ -231,6 +244,15 @@ export default function AdminManager({ type }: Props) {
             const id = String(item.id ?? item._id ?? item.userId ?? "");
             const name = item.name ?? item.storeName ?? item.email ?? item.orderNumber ?? item.id ?? `Record ${index + 1}`;
             const status = item.status ?? item.role ?? "-";
+            const itemStatus = String(item.status ?? "").toLowerCase();
+            const itemRole = String(item.role ?? "").toLowerCase();
+            const rowBusy = busyActions.some((key) => key.startsWith(`${id}:`));
+            const productModerationFinal = ["approved", "rejected", "archived"].includes(itemStatus);
+            const isActionBusy = (actionName: string) => busyActions.includes(`${id}:${actionName}`);
+            const actionClass = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+            const spinner = (
+              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            );
 
             return (
               <article key={id || index} className="rounded-xl border p-5">
@@ -265,22 +287,52 @@ export default function AdminManager({ type }: Props) {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {type === "products" && <>
-                      <button disabled={!!busy} onClick={() => void action(id, "approve")} className="rounded-lg bg-green-600 px-3 py-2 text-white">Approve</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "reject")} className="rounded-lg border px-3 py-2">Reject</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "archive")} className="rounded-lg border px-3 py-2">Archive</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "delete")} className="rounded-lg border px-3 py-2 text-destructive">Delete</button>
+                      <button disabled={rowBusy || productModerationFinal} onClick={() => void action(id, "approve")} className={`${actionClass} bg-green-600 text-white enabled:hover:bg-green-700 disabled:hover:bg-green-600`}>
+                        {isActionBusy("approve") && spinner}
+                        {isActionBusy("approve") ? "Approving..." : "Approve"}
+                      </button>
+                      <button disabled={rowBusy || productModerationFinal} onClick={() => void action(id, "reject")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                        {isActionBusy("reject") && spinner}
+                        {isActionBusy("reject") ? "Rejecting..." : "Reject"}
+                      </button>
+                      <button disabled={rowBusy || itemStatus === "archived"} onClick={() => void action(id, "archive")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                        {isActionBusy("archive") && spinner}
+                        {isActionBusy("archive") ? "Archiving..." : "Archive"}
+                      </button>
+                      <button disabled={rowBusy} onClick={() => void action(id, "delete")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
+                        {isActionBusy("delete") && spinner}
+                        {isActionBusy("delete") ? "Deleting..." : "Delete"}
+                      </button>
                     </>}
 
                     {type === "users" && <>
-                      <button disabled={!!busy} onClick={() => void action(id, "buyer")} className="rounded-lg border px-3 py-2">Buyer</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "seller")} className="rounded-lg border px-3 py-2">Seller</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "block")} className="rounded-lg border px-3 py-2 text-destructive">Block</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "unblock")} className="rounded-lg border px-3 py-2">Unblock</button>
+                      <button disabled={rowBusy || itemRole === "buyer"} onClick={() => void action(id, "buyer")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                        {isActionBusy("buyer") && spinner}
+                        {isActionBusy("buyer") ? "Saving..." : "Buyer"}
+                      </button>
+                      <button disabled={rowBusy || itemRole === "seller"} onClick={() => void action(id, "seller")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                        {isActionBusy("seller") && spinner}
+                        {isActionBusy("seller") ? "Saving..." : "Seller"}
+                      </button>
+                      <button disabled={rowBusy || itemStatus === "blocked"} onClick={() => void action(id, "block")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
+                        {isActionBusy("block") && spinner}
+                        {isActionBusy("block") ? "Blocking..." : "Block"}
+                      </button>
+                      <button disabled={rowBusy || itemStatus !== "blocked"} onClick={() => void action(id, "unblock")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                        {isActionBusy("unblock") && spinner}
+                        {isActionBusy("unblock") ? "Unblocking..." : "Unblock"}
+                      </button>
                     </>}
 
-                    {type === "applications" && <>
-                      <button disabled={!!busy} onClick={() => void action(id, "approve")} className="rounded-lg bg-green-600 px-3 py-2 text-white">Approve</button>
-                      <button disabled={!!busy} onClick={() => void action(id, "reject")} className="rounded-lg border px-3 py-2 text-destructive">Reject</button>
+                    {type === "applications" && !["approved", "rejected"].includes(itemStatus) && <>
+                      <button disabled={rowBusy} onClick={() => void action(id, "approve")} className={`${actionClass} bg-green-600 text-white enabled:hover:bg-green-700 disabled:hover:bg-green-600`}>
+                        {isActionBusy("approve") && spinner}
+                        {isActionBusy("approve") ? "Approving..." : "Approve"}
+                      </button>
+                      <button disabled={rowBusy} onClick={() => void action(id, "reject")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
+                        {isActionBusy("reject") && spinner}
+                        {isActionBusy("reject") ? "Rejecting..." : "Reject"}
+                      </button>
                     </>}
                   </div>
                 </div>

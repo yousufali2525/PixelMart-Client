@@ -85,7 +85,7 @@ export default function AdminCouponManager() {
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [disabling, setDisabling] = useState("");
+  const [disabling, setDisabling] = useState<string[]>([]);
   const [form, setForm] = useState<FormState>(initialForm);
   const [formError, setFormError] = useState("");
 
@@ -120,6 +120,7 @@ export default function AdminCouponManager() {
 
   async function createCoupon(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     setFormError("");
 
     const code = form.code.trim().toUpperCase();
@@ -176,9 +177,12 @@ export default function AdminCouponManager() {
   }
 
   async function disableCoupon(code: string) {
+    if (disabling.includes(code)) return;
+    const target = coupons.find((coupon) => coupon.code === code);
+    if (!target || couponStatus(target) !== "Active") return;
     if (!confirm(`Disable coupon ${code}?`)) return;
 
-    setDisabling(code);
+    setDisabling((prev) => [...prev, code]);
     try {
       await api.patch(endpoints.coupons.disable(code));
       toast.success("Coupon disabled");
@@ -186,7 +190,7 @@ export default function AdminCouponManager() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to disable coupon");
     } finally {
-      setDisabling("");
+      setDisabling((prev) => prev.filter((item) => item !== code));
     }
   }
 
@@ -200,7 +204,12 @@ export default function AdminCouponManager() {
           </p>
         </div>
         <Button variant="outline" onClick={() => void load()} disabled={loading}>
-          Refresh
+          {loading ? (
+            <>
+              <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              Refreshing...
+            </>
+          ) : "Refresh"}
         </Button>
       </div>
 
@@ -296,6 +305,9 @@ export default function AdminCouponManager() {
 
             <div className="md:col-span-3">
               <Button type="submit" disabled={busy}>
+                {busy && (
+                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                )}
                 {busy ? "Creating..." : "Create Coupon"}
               </Button>
             </div>
@@ -366,10 +378,13 @@ export default function AdminCouponManager() {
                         <Button
                           variant="outline"
                           size="sm"
-                          disabled={!coupon.active || disabling === coupon.code}
+                          disabled={couponStatus(coupon) !== "Active" || disabling.includes(coupon.code)}
                           onClick={() => void disableCoupon(coupon.code)}
                         >
-                          {disabling === coupon.code ? "Disabling..." : "Disable"}
+                          {disabling.includes(coupon.code) && (
+                            <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                          )}
+                          {disabling.includes(coupon.code) ? "Disabling..." : "Disable"}
                         </Button>
                       </td>
                     </tr>
