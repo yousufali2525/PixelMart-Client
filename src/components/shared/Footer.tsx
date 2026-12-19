@@ -1,10 +1,8 @@
 ﻿"use client";
 
-import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { Logo } from "./Logo";
-import { env } from "@/lib/env";
 
 const quickLinks = [
   { href: "/", label: "Home" },
@@ -44,9 +42,9 @@ function LinkedInIcon({ className }: { className?: string }) {
 }
 
 const socials = [
-  { href: "https://x.com", label: "X", icon: XIcon },
-  { href: "https://github.com", label: "GitHub", icon: GitHubIcon },
-  { href: "https://www.linkedin.com", label: "LinkedIn", icon: LinkedInIcon },
+  { href: "https://x.com/yousufali2525", label: "X", icon: XIcon },
+  { href: "https://github.com/yousufali2525", label: "GitHub", icon: GitHubIcon },
+  { href: "https://www.linkedin.com/in/yousufali2525/", label: "LinkedIn", icon: LinkedInIcon },
 ];
 
 export function Footer() {
@@ -89,13 +87,20 @@ export function Footer() {
         <div className="flex min-w-0 flex-col gap-3 text-sm">
           <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-foreground">Contact</h2>
           <a
-            href={`mailto:${env.supportEmail}`}
+            href="mailto:yousufali025250@gmail.com"
             className="inline-flex w-fit max-w-full items-center gap-2 break-all text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Mail className="size-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 break-all">{env.supportEmail}</span>
+            <span className="min-w-0 break-all">yousufali025250@gmail.com</span>
           </a>
-          <p className="text-muted-foreground">Dhaka, Bangladesh</p>
+          <a
+            href="tel:+8801521748537"
+            className="inline-flex w-fit items-center gap-2 text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Phone className="size-4 shrink-0" aria-hidden="true" />
+            <span>01521748537</span>
+          </a>
+          <p className="text-muted-foreground">Rajshahi, Bangladesh</p>
           <div className="flex items-center gap-3 pt-1">
             {socials.map((item) => {
               const Icon = item.icon;
