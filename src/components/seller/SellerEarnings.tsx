@@ -171,7 +171,7 @@ export default function SellerEarnings() {
           {error && data ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
             >
               <span>{error}</span>
               <Button
@@ -238,11 +238,11 @@ export default function SellerEarnings() {
             <div>
               <h2
                 id="earnings-history-heading"
-                className="font-heading text-lg font-semibold text-foreground"
+                className="section-heading"
               >
                 Monthly Earnings History
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                 A month-by-month breakdown of paid orders, most recent first.
               </p>
             </div>
@@ -256,10 +256,10 @@ export default function SellerEarnings() {
                 description="Completed paid orders will be broken down by month here once you make your first sale."
               />
             ) : history.length > 0 ? (
-              <Card className="py-0">
+              <Card className="rounded-2xl py-0">
                 <CardContent className="p-0">
                   <Table>
-                    <TableHeader className="bg-muted/40">
+                    <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                       <TableRow>
                         <TableHead className="px-4">Month</TableHead>
                         <TableHead className="px-4 text-right">Items Sold</TableHead>

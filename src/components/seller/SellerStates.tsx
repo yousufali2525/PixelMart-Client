@@ -23,7 +23,7 @@ export function SellerLoadingState({
       role="status"
       aria-live="polite"
       aria-label={label}
-      className={cn("rounded-xl border bg-card p-4 sm:p-5", className)}
+      className={cn("rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5", className)}
     >
       <span className="sr-only">{label}</span>
       <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
@@ -64,15 +64,15 @@ export function SellerErrorState({
   return (
     <Card
       role="alert"
-      className={cn("border-destructive/20 py-0", className)}
+      className={cn("rounded-2xl border-destructive/30 py-0", className)}
     >
-      <CardContent className="flex flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+      <CardContent className="flex flex-col items-center justify-center gap-4 px-4 py-10 text-center sm:px-6">
+        <div className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/15">
           <AlertCircle className="size-6" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          <p className="max-w-md text-sm text-muted-foreground">{message}</p>
+          <h2 className="font-heading text-base font-semibold text-foreground">{title}</h2>
+          <p className="max-w-md break-words text-sm leading-6 text-muted-foreground">{message}</p>
         </div>
         {onRetry ? (
           <Button variant="outline" onClick={onRetry} disabled={retrying}>
@@ -107,16 +107,16 @@ export function SellerEmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-card px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-card/60 px-4 py-10 text-center sm:px-6",
         className
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
         {icon ?? <Inbox className="size-6" aria-hidden="true" />}
       </div>
       <div className="max-w-md space-y-1">
-        <h2 className="text-base font-semibold text-foreground">{title}</h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <h2 className="font-heading text-base font-semibold text-foreground">{title}</h2>
+        <p className="text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
       {action ? (
         <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>

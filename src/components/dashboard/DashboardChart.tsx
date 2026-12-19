@@ -91,9 +91,9 @@ function ChartPanel({ rows, title }: { rows: ChartRecord[]; title?: string }) {
   const label = labelKey(visibleRows);
 
   return (
-    <div className="w-full rounded-xl border bg-card p-4">
-      {title ? <h3 className="mb-3 text-sm font-semibold">{title}</h3> : null}
-      <div className="h-80 w-full">
+    <div className="w-full min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+      {title ? <h3 className="mb-3 font-heading text-base font-semibold text-foreground">{title}</h3> : null}
+      <div className="h-72 w-full sm:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={visibleRows} margin={{ top: 8, right: 8, left: -12, bottom: 8 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -126,14 +126,14 @@ export function DashboardChart({ data }: { data: unknown }) {
 
   if (!series.length) {
     return (
-      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm text-muted-foreground">
         Chart data is not available yet.
       </div>
     );
   }
 
   return (
-    <div className={series.length > 1 ? "grid gap-6 lg:grid-cols-2" : ""}>
+    <div className={series.length > 1 ? "grid min-w-0 gap-6 lg:grid-cols-2" : "min-w-0"}>
       {series.map((item) => (
         <ChartPanel
           key={item.key}

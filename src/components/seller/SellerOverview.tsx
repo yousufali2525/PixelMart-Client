@@ -179,7 +179,7 @@ export default function SellerOverview() {
           {error && overview ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
             >
               <span>{error}</span>
               <Button
@@ -259,11 +259,11 @@ export default function SellerOverview() {
                 <div>
                   <h2
                     id="seller-charts-heading"
-                    className="font-heading text-lg font-semibold text-foreground"
+                    className="section-heading"
                   >
                     Monthly Sales &amp; Earnings
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                     Paid-order activity over the last 6 months.
                   </p>
                 </div>
@@ -275,15 +275,15 @@ export default function SellerOverview() {
                     }}
                   />
                 ) : (
-                  <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-                    <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/60 px-4 py-12 text-center sm:px-6">
+                    <div className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
                       <TrendingUp className="size-5" aria-hidden="true" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-sm font-semibold text-foreground">
+                      <h3 className="font-heading text-sm font-semibold text-foreground">
                         No sales activity yet
                       </h3>
-                      <p className="max-w-sm text-sm text-muted-foreground">
+                      <p className="max-w-sm text-sm leading-6 text-muted-foreground">
                         Once buyers purchase your approved products, monthly sales and
                         earnings will appear here.
                       </p>
@@ -293,18 +293,21 @@ export default function SellerOverview() {
               </section>
 
               <section aria-labelledby="best-selling-heading">
-                <Card className="py-0">
-                  <CardHeader className="border-b px-5 py-4 sm:px-6 sm:py-5">
+                <Card className="rounded-2xl py-0">
+                  <CardHeader className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <CardTitle id="best-selling-heading">Best-Selling Products</CardTitle>
-                        <p className="text-sm text-muted-foreground">
+                      <div className="min-w-0 space-y-1">
+                        <CardTitle id="best-selling-heading" className="font-heading text-lg font-semibold">
+                          Best-Selling Products
+                        </CardTitle>
+                        <p className="text-sm leading-6 text-muted-foreground">
                           Your top approved products ranked by units sold.
                         </p>
                       </div>
                       <Button
                         variant="outline"
                         size="sm"
+                        className="h-10"
                         render={<Link href="/dashboard/seller/products" />}
                       >
                         View all products
@@ -328,7 +331,7 @@ export default function SellerOverview() {
                         />
                       </div>
                     ) : (
-                      <ul className="divide-y">
+                      <ul className="divide-y divide-border">
                         {bestSelling.map((product, index) => {
                           const id = String(product.id ?? "");
                           const name = product.name?.trim() || "Untitled product";
@@ -344,7 +347,7 @@ export default function SellerOverview() {
                                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
                                   {index + 1}
                                 </span>
-                                <div className="size-11 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                                <div className="size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                                   <SafeImage
                                     src={product.thumbnail}
                                     alt={`${name} thumbnail`}
@@ -356,7 +359,7 @@ export default function SellerOverview() {
                                     {id ? (
                                       <Link
                                         href={`/products/${encodeURIComponent(id)}`}
-                                        className="hover:text-primary hover:underline"
+                                        className="rounded transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                                       >
                                         {name}
                                       </Link>

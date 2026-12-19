@@ -87,7 +87,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
 });
 
 const selectClassName =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-10 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
 
 function productId(product: SellerProduct): string {
   return String(product.id ?? product._id ?? "");
@@ -309,16 +309,16 @@ export default function SellerProductManager() {
         }
       />
 
-      <Card className="py-0">
+      <Card className="rounded-2xl py-0">
         <CardContent className="p-4 sm:p-5">
           <form
             key={query}
             onSubmit={applyFilters}
-            className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
+            className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px_auto]"
           >
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -327,7 +327,7 @@ export default function SellerProductManager() {
                 defaultValue={searchValue}
                 placeholder="Search your products"
                 aria-label="Search your products"
-                className="pl-8"
+                className="pl-9"
                 disabled={loading}
               />
             </div>
@@ -414,10 +414,10 @@ export default function SellerProductManager() {
               }
             />
           ) : (
-            <Card className="py-0">
+            <Card className="rounded-2xl py-0">
               <CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-muted/40">
+                  <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                     <TableRow>
                       <TableHead className="px-4">Product Name</TableHead>
                       <TableHead className="px-4">Category</TableHead>
@@ -453,7 +453,7 @@ export default function SellerProductManager() {
                         <TableRow key={rowKey} className="hover:bg-muted/30">
                           <TableCell className="max-w-72 px-4 py-3">
                             <div className="flex items-center gap-3">
-                              <div className="size-11 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                              <div className="size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                                 <SafeImage
                                   src={product.thumbnail}
                                   alt={`${name} thumbnail`}
@@ -529,6 +529,7 @@ export default function SellerProductManager() {
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                className="h-10"
                                 onClick={() => openDetails(product)}
                                 disabled={!id}
                                 aria-label={`View details for ${name}`}
@@ -540,6 +541,7 @@ export default function SellerProductManager() {
                                 <Button
                                   variant="outline"
                                   size="sm"
+                                  className="h-10"
                                   render={
                                     <Link
                                       href={`/dashboard/seller/products/add?edit=${encodeURIComponent(id)}`}
@@ -554,6 +556,7 @@ export default function SellerProductManager() {
                                 <Button
                                   variant="destructive"
                                   size="sm"
+                                  className="h-10"
                                   onClick={() => setArchiveTarget(product)}
                                   disabled={loading || Boolean(archivingId)}
                                   aria-label={`Archive ${name}`}
@@ -590,7 +593,7 @@ export default function SellerProductManager() {
           if (!open && !archivingId) setArchiveTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Archive product</DialogTitle>
             <DialogDescription>
@@ -628,7 +631,7 @@ export default function SellerProductManager() {
           if (!open) closeDetails();
         }}
       >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[85vh] overflow-y-auto rounded-2xl sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{detail?.name?.trim() || "Product details"}</DialogTitle>
             <DialogDescription>
@@ -637,14 +640,14 @@ export default function SellerProductManager() {
           </DialogHeader>
 
           {detailLoading && !detail?.description ? (
-            <div className="flex items-center gap-2 rounded-lg border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               Loading product details...
             </div>
           ) : detailError ? (
             <div
               role="alert"
-              className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"
+              className="flex flex-col items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
             >
               <p className="font-medium text-destructive">{detailError}</p>
               {detailId ? (
@@ -664,7 +667,7 @@ export default function SellerProductManager() {
           ) : detail ? (
             <div className="space-y-5">
               <div className="flex flex-col gap-4 sm:flex-row">
-                <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl border bg-muted sm:w-52">
+                <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:w-52">
                   <SafeImage
                     src={detail.thumbnail}
                     alt={`${detail.name?.trim() || "Product"} thumbnail`}
@@ -673,7 +676,7 @@ export default function SellerProductManager() {
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <SellerStatusBadge status={detail.status} />
-                  <p className="text-lg font-semibold text-foreground">
+                  <p className="font-heading text-lg font-semibold text-foreground">
                     {detailPrice && detailDiscount && detailDiscount < detailPrice ? (
                       <>
                         {formatCurrency(detailDiscount)}{" "}
@@ -703,13 +706,13 @@ export default function SellerProductManager() {
               </div>
 
               <dl className="grid gap-3 text-sm sm:grid-cols-3">
-                <div className="rounded-lg border bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3">
                   <dt className="text-xs text-muted-foreground">Total sales</dt>
                   <dd className="mt-1 font-semibold text-foreground">
                     {Number(detail.totalSales ?? 0)}
                   </dd>
                 </div>
-                <div className="rounded-lg border bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3">
                   <dt className="text-xs text-muted-foreground">Rating</dt>
                   <dd className="mt-1 font-semibold text-foreground">
                     {Number(detail.reviewCount ?? 0) > 0
@@ -717,7 +720,7 @@ export default function SellerProductManager() {
                       : "No ratings"}
                   </dd>
                 </div>
-                <div className="rounded-lg border bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3">
                   <dt className="text-xs text-muted-foreground">Created</dt>
                   <dd className="mt-1 font-semibold text-foreground">
                     {formatDate(detail.createdAt)}
@@ -754,7 +757,7 @@ export default function SellerProductManager() {
                     {detailTags.map((tag, index) => (
                       <span
                         key={`${tag}-${index}`}
-                        className="rounded-full border bg-muted/40 px-2.5 py-0.5 text-xs text-muted-foreground"
+                        className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-xs text-muted-foreground"
                       >
                         {tag}
                       </span>
@@ -772,7 +775,7 @@ export default function SellerProductManager() {
                     {detailPreviews.map((src, index) => (
                       <div
                         key={`${src}-${index}`}
-                        className="aspect-[4/3] overflow-hidden rounded-lg border bg-muted"
+                        className="aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted"
                       >
                         <SafeImage
                           src={src}

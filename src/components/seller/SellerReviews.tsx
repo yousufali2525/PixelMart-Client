@@ -70,7 +70,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
 });
 
 const selectClassName =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-10 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
 
 function formatDate(value?: string): string {
   if (!value) return "—";
@@ -216,13 +216,13 @@ export default function SellerReviews() {
         }
       />
 
-      <Card className="py-0">
+      <Card className="rounded-2xl py-0">
         <CardContent className="p-4 sm:p-5">
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_auto]">
-            <div className="space-y-1.5">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px_auto]">
+            <div className="space-y-2">
               <label
                 htmlFor="review-product-filter"
-                className="text-xs font-medium text-muted-foreground"
+                className="block text-sm font-medium text-foreground"
               >
                 Product
               </label>
@@ -246,10 +246,10 @@ export default function SellerReviews() {
               </select>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="review-rating-filter"
-                className="text-xs font-medium text-muted-foreground"
+                className="block text-sm font-medium text-foreground"
               >
                 Rating
               </label>
@@ -299,7 +299,7 @@ export default function SellerReviews() {
           {error ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
             >
               <span>{error}</span>
               <Button
@@ -355,10 +355,10 @@ export default function SellerReviews() {
               }
             />
           ) : reviews.length > 0 ? (
-            <Card className="py-0">
+            <Card className="rounded-2xl py-0">
               <CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-muted/40">
+                  <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                     <TableRow>
                       <TableHead className="px-4">Product</TableHead>
                       <TableHead className="px-4">Buyer</TableHead>

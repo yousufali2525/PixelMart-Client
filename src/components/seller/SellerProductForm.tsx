@@ -118,14 +118,14 @@ function fileExtension(fileName: string): string {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="text-xs font-medium text-destructive">
+    <p id={id} role="alert" className="text-sm font-medium text-destructive">
       {message}
     </p>
   );
 }
 
 const selectClassName =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
+  "h-10 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
 
 export default function SellerProductForm() {
   const router = useRouter();
@@ -545,9 +545,9 @@ export default function SellerProductForm() {
         }
       />
 
-      <Card className="gap-0 py-0">
-        <CardHeader className="border-b px-5 py-4 sm:px-6 sm:py-5">
-          <CardTitle>{isEdit ? "Product details" : "New product details"}</CardTitle>
+      <Card className="gap-0 rounded-2xl py-0">
+        <CardHeader className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+          <CardTitle className="font-heading text-xl font-semibold">{isEdit ? "Product details" : "New product details"}</CardTitle>
           <CardDescription>
             All fields marked with <span className="font-medium text-destructive">*</span> are required.
             The product file is stored privately and is never publicly linked.
@@ -558,7 +558,7 @@ export default function SellerProductForm() {
             {formError ? (
               <div
                 role="alert"
-                className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-medium text-destructive"
+                className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-medium text-destructive"
               >
                 {formError}
               </div>
@@ -788,7 +788,7 @@ export default function SellerProductForm() {
                   Thumbnail Image <span className="text-destructive" aria-hidden="true">*</span>
                 </Label>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <div className="aspect-[4/3] w-full max-w-52 shrink-0 overflow-hidden rounded-xl border bg-muted">
+                  <div className="aspect-[4/3] w-full max-w-52 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
                     <SafeImage
                       src={values.thumbnail}
                       alt={
@@ -827,6 +827,7 @@ export default function SellerProductForm() {
                           type="button"
                           variant="ghost"
                           size="sm"
+                          className="h-10"
                           onClick={() => updateField("thumbnail", "")}
                           disabled={submitting}
                         >
@@ -887,7 +888,7 @@ export default function SellerProductForm() {
                     {previewImages.map((src, index) => (
                       <div
                         key={`${src}-${index}`}
-                        className="relative size-24 overflow-hidden rounded-lg border bg-muted"
+                        className="relative size-24 overflow-hidden rounded-lg border border-border bg-muted"
                       >
                         <SafeImage
                           src={src}
@@ -897,11 +898,11 @@ export default function SellerProductForm() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-xs"
+                          size="icon"
                           onClick={() => removePreview(index)}
                           aria-label={`Remove preview image ${index + 1}`}
                           disabled={submitting}
-                          className="absolute right-1 top-1 rounded-full bg-background/90 shadow-sm ring-1 ring-border"
+                          className="absolute right-1 top-1 size-9 rounded-full bg-background/90 shadow-sm ring-1 ring-border"
                         >
                           <X className="size-3.5" aria-hidden="true" />
                         </Button>
@@ -940,7 +941,7 @@ export default function SellerProductForm() {
                   }
                   className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground"
                 />
-                <div className="rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm">
+                <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-3 text-sm">
                   {file ? (
                     <>
                       <p className="break-all font-medium text-foreground">
@@ -977,22 +978,27 @@ export default function SellerProductForm() {
             </div>
 
             {isEdit ? (
-              <p className="rounded-lg bg-muted/50 px-4 py-3 text-xs text-muted-foreground">
+              <p className="rounded-xl bg-muted/50 px-4 py-3 text-sm leading-6 text-muted-foreground">
                 Important fields are name, category, description, price, images and the product
                 file. Changing any of them returns this listing to pending for admin approval.
               </p>
             ) : null}
 
-            <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.push("/dashboard/seller/products")}
                 disabled={submitting || saved}
+                className="w-full sm:w-auto"
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={submitting || saved}>
+              <Button
+                type="submit"
+                disabled={submitting || saved}
+                className="w-full sm:w-auto"
+              >
                 {submitting ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : (

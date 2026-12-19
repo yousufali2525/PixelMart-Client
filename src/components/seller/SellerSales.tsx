@@ -152,7 +152,7 @@ export default function SellerSales() {
           {error ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
             >
               <span>{error}</span>
               <Button
@@ -198,10 +198,10 @@ export default function SellerSales() {
               }
             />
           ) : (
-            <Card className="py-0">
+            <Card className="rounded-2xl py-0">
               <CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-muted/40">
+                  <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                     <TableRow>
                       <TableHead className="px-4">Order ID</TableHead>
                       <TableHead className="px-4">Product</TableHead>

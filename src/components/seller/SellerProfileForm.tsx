@@ -154,7 +154,7 @@ function formatJoined(value?: string | null): string {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="text-xs font-medium text-destructive">
+    <p id={id} role="alert" className="text-sm font-medium text-destructive">
       {message}
     </p>
   );
@@ -421,17 +421,17 @@ export default function SellerProfileForm() {
           {formError ? (
             <div
               role="alert"
-              className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-medium text-destructive"
+              className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-medium text-destructive"
             >
               {formError}
             </div>
           ) : null}
 
-          <Card className="py-0">
-            <CardHeader className="border-b px-5 py-4 sm:px-6 sm:py-5">
+          <Card className="gap-0 rounded-2xl py-0">
+            <CardHeader className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <CardTitle>Profile details</CardTitle>
+                  <CardTitle className="font-heading text-xl font-semibold">Profile details</CardTitle>
                   <CardDescription>
                     Update your personal information and the details shown on your
                     seller storefront.
@@ -443,7 +443,7 @@ export default function SellerProfileForm() {
               </div>
             </CardHeader>
             <CardContent className="space-y-7 p-5 sm:p-6">
-              <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
                 <Avatar
                   src={values.image}
                   name={values.storeName || values.name || values.email}
@@ -461,10 +461,10 @@ export default function SellerProfileForm() {
 
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">
+                  <h3 className="font-heading text-base font-semibold text-foreground">
                     Account details
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     Your name, contact number, photo, and bio.
                   </p>
                 </div>
@@ -535,6 +535,7 @@ export default function SellerProfileForm() {
                         label="Upload photo"
                         onUploaded={(url) => updateField("image", url)}
                         disabled={saving}
+                        className="w-full sm:w-auto"
                       />
                     </div>
                     <FieldError id="seller-profile-image-error" message={errors.image} />
@@ -571,12 +572,12 @@ export default function SellerProfileForm() {
                 </div>
               </div>
 
-              <div className="space-y-4 border-t pt-6">
+              <div className="space-y-4 border-t border-border pt-6">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">
+                  <h3 className="font-heading text-base font-semibold text-foreground">
                     Seller storefront details
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     Shown on your public seller profile to help buyers learn about your store.
                   </p>
                 </div>
@@ -672,8 +673,8 @@ export default function SellerProfileForm() {
                 </div>
               </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-muted-foreground">
+              <div className="flex flex-col-reverse gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted-foreground">
                   {hasChanges
                     ? "You have unsaved changes."
                     : "Your profile is up to date."}
@@ -684,10 +685,11 @@ export default function SellerProfileForm() {
                     variant="outline"
                     onClick={cancelChanges}
                     disabled={saving || !hasChanges}
+                    className="w-full sm:w-auto"
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={saving || !hasChanges}>
+                  <Button type="submit" disabled={saving || !hasChanges} className="w-full sm:w-auto">
                     {saving ? (
                       <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                     ) : (
@@ -702,12 +704,12 @@ export default function SellerProfileForm() {
         </form>
       )}
 
-      <Card className="py-0">
-        <CardHeader className="border-b px-5 py-4 sm:px-6 sm:py-5">
+      <Card className="gap-0 rounded-2xl py-0">
+        <CardHeader className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <CardTitle>Public storefront preview</CardTitle>
-              <p className="text-sm text-muted-foreground">
+              <CardTitle className="font-heading text-xl font-semibold">Public storefront preview</CardTitle>
+              <p className="text-sm leading-6 text-muted-foreground">
                 This is how buyers see your seller profile and approved listings.
               </p>
             </div>
@@ -723,12 +725,13 @@ export default function SellerProfileForm() {
           {previewError && publicProfile ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
             >
               <span>{previewError}</span>
               <Button
                 variant="outline"
                 size="sm"
+                className="h-10"
                 onClick={() => void loadPublicProfile()}
                 disabled={previewLoading}
               >
@@ -774,21 +777,21 @@ export default function SellerProfileForm() {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border bg-muted/20 p-4">
+                <div className="rounded-xl border border-border bg-muted/20 p-4">
                   <p className="text-xs text-muted-foreground">Approved products</p>
-                  <p className="mt-1 text-lg font-bold text-foreground">
+                  <p className="mt-1 font-heading text-lg font-bold text-foreground">
                     {productCount}
                   </p>
                 </div>
-                <div className="rounded-xl border bg-muted/20 p-4">
+                <div className="rounded-xl border border-border bg-muted/20 p-4">
                   <p className="text-xs text-muted-foreground">Total sales</p>
-                  <p className="mt-1 text-lg font-bold text-foreground">
+                  <p className="mt-1 font-heading text-lg font-bold text-foreground">
                     {totalSales}
                   </p>
                 </div>
-                <div className="rounded-xl border bg-muted/20 p-4">
+                <div className="rounded-xl border border-border bg-muted/20 p-4">
                   <p className="text-xs text-muted-foreground">Average rating</p>
-                  <p className="mt-1 text-lg font-bold text-foreground">
+                  <p className="mt-1 font-heading text-lg font-bold text-foreground">
                     {averageRating > 0 ? `${averageRating.toFixed(1)} / 5` : "—"}
                   </p>
                 </div>
@@ -796,12 +799,12 @@ export default function SellerProfileForm() {
 
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-foreground">
+                  <h4 className="font-heading text-base font-semibold text-foreground">
                     Approved products ({previewProducts.length})
                   </h4>
                   <Link
                     href="/dashboard/seller/products"
-                    className="text-sm font-medium text-primary hover:underline"
+                    className="inline-flex min-h-10 items-center rounded-lg text-sm font-medium text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     Manage products
                   </Link>
@@ -823,7 +826,7 @@ export default function SellerProfileForm() {
                     className="py-8"
                   />
                 ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     {previewProducts.map((product, index) => {
                       const id = String(product.id ?? "");
                       const name = product.name?.trim() || "Digital product";
@@ -886,14 +889,14 @@ export default function SellerProfileForm() {
                         <Link
                           key={id}
                           href={`/products/${encodeURIComponent(id)}`}
-                          className="group overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                          className="group min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           {card}
                         </Link>
                       ) : (
                         <div
                           key={`preview-${index}`}
-                          className="overflow-hidden rounded-xl border bg-card"
+                          className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
                         >
                           {card}
                         </div>

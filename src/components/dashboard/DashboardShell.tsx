@@ -11,7 +11,6 @@ import {
 import { signOut } from "@/lib/auth-client";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { Avatar } from "@/components/shared/Avatar";
-import { Logo } from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -106,11 +105,14 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }
 
   if (isLoading || !isAuthenticated || isBlocked || !validRole) {
-    return <div className="p-16 text-center text-muted-foreground">Loading dashboard...</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center p-16 text-center text-sm text-muted-foreground">
+        Loading dashboard...
+      </div>
+    );
   }
 
   const links = menus[currentRole];
-  const isSeller = currentRole === "seller";
   const roleRoot = `/dashboard/${currentRole}`;
   const activeBase = links
     .map((item) => item.href.split("#")[0])
@@ -129,10 +131,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             type="button"
             aria-label="Close sidebar"
             tabIndex={-1}
-            className={cn(
-              "fixed inset-0 z-40 bg-black/40",
-              isSeller ? "lg:hidden" : "md:hidden"
-            )}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
@@ -140,33 +139,24 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         <aside
           id="dashboard-sidebar"
           className={cn(
-            "fixed inset-y-16 left-0 z-50 flex w-64 flex-col border-r bg-background transition-transform",
-            isSeller
-              ? "max-w-[85vw] lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:translate-x-0"
-              : "md:sticky md:top-16 md:z-10 md:h-[calc(100vh-4rem)] md:translate-x-0",
-            mobileOpen
-              ? isSeller
-                ? "translate-x-0 shadow-xl lg:shadow-none"
-                : "translate-x-0"
-              : "-translate-x-full"
+            "fixed inset-y-16 left-0 z-50 flex w-64 max-w-[85vw] flex-col border-r border-border bg-background transition-transform duration-200 ease-out lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none",
+            mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
           )}
         >
-          <div className="flex items-start justify-between gap-2 border-b p-5">
-            <div>
+          <div className="flex items-start justify-between gap-2 border-b border-border p-5">
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
-              <h2 className="mt-1 text-lg font-bold capitalize">{currentRole} Dashboard</h2>
+              <h2 className="mt-1 truncate font-heading text-lg font-bold capitalize text-foreground">{currentRole} Dashboard</h2>
             </div>
-            {isSeller ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="-mt-1 -mr-1 lg:hidden"
-                aria-label="Close dashboard menu"
-                onClick={() => setMobileOpen(false)}
-              >
-                <X />
-              </Button>
-            ) : null}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="-mt-1 -mr-1 lg:hidden"
+              aria-label="Close dashboard menu"
+              onClick={() => setMobileOpen(false)}
+            >
+              <X />
+            </Button>
           </div>
 
           <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -182,18 +172,18 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                    active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
                   {item.label}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="border-t p-4">
+          <div className="border-t border-border p-4">
             <div className="mb-3 flex items-center gap-3">
               <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
               <div className="min-w-0 truncate text-sm font-medium">{user?.name || user?.email}</div>
@@ -210,12 +200,12 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         </aside>
 
         <div className="min-w-0 flex-1">
-          <div className="sticky top-16 z-30 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur">
-            <div className="flex items-center gap-3">
+          <div className="sticky top-16 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-3 backdrop-blur sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <Button
                 variant="ghost"
                 size="icon"
-                className={isSeller ? "lg:hidden" : "md:hidden"}
+                className="shrink-0 lg:hidden"
                 aria-label={mobileOpen ? "Close dashboard menu" : "Open dashboard menu"}
                 aria-expanded={mobileOpen}
                 aria-controls="dashboard-sidebar"
@@ -223,22 +213,22 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               >
                 <Menu />
               </Button>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Activity className="size-4" />
+              <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                <Activity className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
                 <span className="capitalize">{currentRole}</span>
-                <span>/</span>
-                <span className="font-medium text-foreground">
+                <span aria-hidden="true">/</span>
+                <span className="truncate font-medium text-foreground">
                   {profilePage ? "Profile" : pathname.split("/").filter(Boolean).slice(2).join(" / ") || "Overview"}
                 </span>
               </div>
             </div>
-            <div className="hidden items-center gap-2 sm:flex">
+            <div className="flex shrink-0 items-center gap-2">
               <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
-              <span className="text-sm font-medium">{user?.name || user?.email}</span>
+              <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">{user?.name || user?.email}</span>
             </div>
           </div>
 
-          <main className="min-w-0 p-3 sm:p-5 lg:p-7">{children}</main>
+          <main className="min-w-0 p-3 sm:p-6 lg:p-8">{children}</main>
         </div>
       </div>
     </div>

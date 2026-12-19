@@ -21,7 +21,7 @@ export function SellerStatCard({
   className,
 }: SellerStatCardProps) {
   return (
-    <Card className={cn("h-full min-h-[8.75rem] py-0", className)}>
+    <Card className={cn("h-full min-h-[8.75rem] rounded-2xl py-0", className)}>
       <CardContent className="flex h-full items-start justify-between gap-3 p-5">
         {loading ? (
           <div className="w-full space-y-3">
@@ -33,10 +33,10 @@ export function SellerStatCard({
           <>
             <div className="min-w-0 space-y-1.5">
               <p className="text-sm font-medium text-muted-foreground">{label}</p>
-              <p className="break-words text-2xl font-bold tracking-tight text-foreground">
+              <p className="break-words font-heading text-2xl font-bold tracking-tight text-foreground">
                 {value}
               </p>
-              {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+              {hint ? <p className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}
             </div>
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Icon className="size-5" aria-hidden="true" />

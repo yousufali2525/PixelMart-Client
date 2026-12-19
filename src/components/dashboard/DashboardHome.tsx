@@ -156,7 +156,7 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
   }, [isLoading, isAuthenticated, isBlocked, currentRole, role, router, config.endpoint]);
 
   if (isLoading || !isAuthenticated || currentRole !== role || isBlocked) {
-    return <div className="mx-auto max-w-7xl px-4 py-20 text-center">Loading dashboard...</div>;
+    return <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-20 text-center text-sm text-muted-foreground">Loading dashboard...</div>;
   }
 
   const entries = stats
@@ -169,45 +169,45 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
   const icons = [Activity, ShoppingBag, CreditCard, BarChart3];
 
   return (
-    <main className="mx-auto min-h-screen max-w-7xl px-4 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-7xl py-2 sm:py-4">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+        <div className="min-w-0">
           <Badge variant="secondary" className="mb-3 capitalize">{role} account</Badge>
-          <h1 className="text-3xl font-bold tracking-tight">{config.title}</h1>
-          <p className="mt-2 text-muted-foreground">{config.description}</p>
-          <p className="mt-2 text-sm">Welcome, {user?.name || user?.email}</p>
+          <h1 className="page-heading">{config.title}</h1>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">{config.description}</p>
+          <p className="mt-1 break-words text-sm text-muted-foreground">Welcome, {user?.name || user?.email}</p>
         </div>
 
-        <Button variant="outline" onClick={() => router.push("/")}>
+        <Button variant="outline" className="w-full shrink-0 sm:w-auto" onClick={() => router.push("/")}>
           Visit Marketplace <ArrowRight className="ml-2 size-4" />
         </Button>
       </div>
 
       <section className="mb-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Overview</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="section-heading">Overview</h2>
           {loadingStats && <span className="text-sm text-muted-foreground">Loading statistics...</span>}
         </div>
 
         {loadingStats ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((item) => (
-              <div key={item} className="h-28 animate-pulse rounded-xl border bg-muted/40" />
+              <div key={item} className="h-28 animate-pulse rounded-2xl border border-border bg-muted/40" />
             ))}
           </div>
         ) : entries.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {entries.slice(0, 8).map(([key, value], index) => {
               const Icon = icons[index % icons.length];
               return (
-                <Card key={key}>
-                  <CardContent className="flex items-center justify-between p-5">
+                <Card key={key} className="h-full rounded-2xl">
+                  <CardContent className="flex h-full items-center justify-between gap-3 p-5">
                     <div className="min-w-0">
                       <p className="text-sm text-muted-foreground">{formatLabel(key)}</p>
-                      <p className="mt-2 truncate text-2xl font-bold">{formatValue(value)}</p>
+                      <p className="mt-2 truncate font-heading text-2xl font-bold tracking-tight text-foreground">{formatValue(value)}</p>
                     </div>
-                    <div className="rounded-xl bg-primary/10 p-3 text-primary">
-                      <Icon className="size-5" />
+                    <div className="shrink-0 rounded-xl bg-primary/10 p-3 text-primary">
+                      <Icon className="size-5" aria-hidden="true" />
                     </div>
                   </CardContent>
                 </Card>
@@ -215,8 +215,8 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
             })}
           </div>
         ) : (
-          <Card>
-            <CardContent className="py-8 text-center text-sm text-muted-foreground">
+          <Card className="rounded-2xl">
+            <CardContent className="py-10 text-center text-sm text-muted-foreground">
               Statistics are not available yet. You can still use your dashboard features below.
             </CardContent>
           </Card>
@@ -224,33 +224,37 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
       </section>
 
       <section className="mb-10">
-        <h2 className="mb-4 text-xl font-semibold">Activity Overview</h2>
+        <h2 className="section-heading mb-4">Activity Overview</h2>
         {loadingStats ? (
-          <div className="h-80 animate-pulse rounded-xl border bg-muted/40" />
+          <div className="h-80 animate-pulse rounded-2xl border border-border bg-muted/40" />
         ) : (
           <DashboardChart data={chartData} />
         )}
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-semibold">Quick Actions</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 className="section-heading mb-4">Quick Actions</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {config.links.map((item) => {
             const Icon = item.icon;
             return (
-              <Link key={item.href} href={item.href} className="group">
-                <Card className="h-full transition-colors group-hover:border-primary">
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <Card className="h-full rounded-2xl transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
                   <CardHeader>
                     <div className="mb-2 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-5" />
+                      <Icon className="size-5" aria-hidden="true" />
                     </div>
-                    <CardTitle className="flex items-center justify-between text-base">
+                    <CardTitle className="flex items-center justify-between gap-2 text-base">
                       {item.label}
-                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                      <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                    <p className="text-sm leading-6 text-muted-foreground">{item.description}</p>
                   </CardContent>
                 </Card>
               </Link>
@@ -259,17 +263,19 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
         </div>
       </section>
 
-      <section className="mt-10 rounded-xl border p-5">
-        <div className="flex items-center gap-3">
-          <Settings className="size-5 text-muted-foreground" />
-          <div>
-            <h2 className="font-semibold">Account Settings</h2>
-            <p className="text-sm text-muted-foreground">Manage your account and profile information.</p>
+      <section className="mt-10 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <Settings className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div>
+              <h2 className="font-heading text-lg font-semibold text-foreground">Account Settings</h2>
+              <p className="text-sm text-muted-foreground">Manage your account and profile information.</p>
+            </div>
           </div>
+          <Button variant="outline" className="w-full shrink-0 sm:w-auto" onClick={() => router.push("/dashboard/profile")}>
+            Manage Profile
+          </Button>
         </div>
-        <Button variant="outline" className="mt-4" onClick={() => router.push("/dashboard/profile")}>
-          Manage Profile
-        </Button>
       </section>
     </main>
   );
