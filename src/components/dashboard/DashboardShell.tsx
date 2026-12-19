@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Activity, BarChart3, CreditCard, Download, LayoutDashboard,
-  Menu, MessageSquare, Package, Receipt, Settings, ShoppingBag,
+  Menu, MessageSquare, Package, PlusCircle, Receipt, Settings, ShoppingBag,
   Store, Users, X, LogOut
 } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
@@ -28,7 +28,7 @@ const menus: Record<Role, { label: string; href: string; icon: React.ElementType
   seller: [
     { label: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
     { label: "My Products", href: "/dashboard/seller/products", icon: Package },
-    { label: "Add Product", href: "/dashboard/seller/products#upload", icon: Store },
+    { label: "Add Product", href: "/dashboard/seller/products/add", icon: PlusCircle },
     { label: "Sales", href: "/dashboard/seller/sales", icon: BarChart3 },
     { label: "Earnings", href: "/dashboard/seller/earnings", icon: CreditCard },
     { label: "Reviews", href: "/dashboard/seller/reviews", icon: MessageSquare },
@@ -81,6 +81,19 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     }
   }, [isLoading, isAuthenticated, isBlocked, validRole, profilePage, pathname, currentRole, router]);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileOpen(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
+
   async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -97,44 +110,83 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   }
 
   const links = menus[currentRole];
+  const isSeller = currentRole === "seller";
+  const roleRoot = `/dashboard/${currentRole}`;
+  const activeBase = links
+    .map((item) => item.href.split("#")[0])
+    .filter(
+      (href) =>
+        pathname === href ||
+        (href !== roleRoot && pathname.startsWith(`${href}/`))
+    )
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-muted/20">
       <div className="flex min-h-[calc(100vh-4rem)]">
         {mobileOpen && (
           <button
+            type="button"
             aria-label="Close sidebar"
-            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+            tabIndex={-1}
+            className={cn(
+              "fixed inset-0 z-40 bg-black/40",
+              isSeller ? "lg:hidden" : "md:hidden"
+            )}
             onClick={() => setMobileOpen(false)}
           />
         )}
 
-        <aside className={cn(
-          "fixed inset-y-16 left-0 z-50 flex w-64 flex-col border-r bg-background transition-transform md:sticky md:top-16 md:z-10 md:h-[calc(100vh-4rem)] md:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
-        )}>
-          <div className="border-b p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
-            <h2 className="mt-1 text-lg font-bold capitalize">{currentRole} Dashboard</h2>
+        <aside
+          id="dashboard-sidebar"
+          className={cn(
+            "fixed inset-y-16 left-0 z-50 flex w-64 flex-col border-r bg-background transition-transform",
+            isSeller
+              ? "max-w-[85vw] lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:translate-x-0"
+              : "md:sticky md:top-16 md:z-10 md:h-[calc(100vh-4rem)] md:translate-x-0",
+            mobileOpen
+              ? isSeller
+                ? "translate-x-0 shadow-xl lg:shadow-none"
+                : "translate-x-0"
+              : "-translate-x-full"
+          )}
+        >
+          <div className="flex items-start justify-between gap-2 border-b p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+              <h2 className="mt-1 text-lg font-bold capitalize">{currentRole} Dashboard</h2>
+            </div>
+            {isSeller ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="-mt-1 -mr-1 lg:hidden"
+                aria-label="Close dashboard menu"
+                onClick={() => setMobileOpen(false)}
+              >
+                <X />
+              </Button>
+            ) : null}
           </div>
 
           <nav className="flex-1 space-y-1 overflow-y-auto p-3">
             {links.map((item) => {
               const Icon = item.icon;
-              const active = pathname === item.href ||
-                (item.href !== `/dashboard/${currentRole}` && pathname.startsWith(item.href + "/"));
+              const baseHref = item.href.split("#")[0];
+              const active = activeBase === baseHref;
 
               return (
                 <Link
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-4" aria-hidden="true" />
                   {item.label}
                 </Link>
               );
@@ -163,9 +215,11 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden"
-                aria-label="Open dashboard menu"
-                onClick={() => setMobileOpen(true)}
+                className={isSeller ? "lg:hidden" : "md:hidden"}
+                aria-label={mobileOpen ? "Close dashboard menu" : "Open dashboard menu"}
+                aria-expanded={mobileOpen}
+                aria-controls="dashboard-sidebar"
+                onClick={() => setMobileOpen((prev) => !prev)}
               >
                 <Menu />
               </Button>
