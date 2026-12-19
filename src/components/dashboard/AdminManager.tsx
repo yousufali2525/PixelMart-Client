@@ -290,11 +290,12 @@ export default function AdminManager({ type }: Props) {
         </div>
       )}
 
-      {paged && (
+      {paged && items.length > 0 && (
         <Pagination
           currentPage={meta.page}
           totalPages={meta.totalPages}
           onPageChange={changePage}
+          showSinglePage={type === "users"}
         />
       )}
     </section>
