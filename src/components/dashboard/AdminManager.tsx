@@ -241,9 +241,25 @@ export default function AdminManager({ type }: Props) {
       ) : (
         <div className="grid gap-4">
           {items.map((item, index) => {
+            const isOrder = type === "orders";
             const id = String(item.id ?? item._id ?? item.userId ?? "");
-            const name = item.name ?? item.storeName ?? item.email ?? item.orderNumber ?? item.id ?? `Record ${index + 1}`;
-            const status = item.status ?? item.role ?? "-";
+            const orderStatus = String(item.orderStatus ?? "").toLowerCase();
+            const status = isOrder
+              ? orderStatus || "-"
+              : item.status ?? item.role ?? "-";
+            const name = isOrder
+              ? String(item.orderId ?? item.id ?? `Order ${index + 1}`)
+              : item.name ?? item.storeName ?? item.email ?? item.orderNumber ?? item.id ?? `Record ${index + 1}`;
+            const secondaryText = isOrder
+              ? [item.buyerName, item.buyerEmail]
+                  .filter((value) => typeof value === "string" && value.trim())
+                  .join(" · ")
+              : String(item.email ?? item.sellerName ?? item.userId ?? "");
+            const orderAmount = Number(item.total ?? 0);
+            const orderCurrency =
+              typeof item.currency === "string" && item.currency.trim()
+                ? item.currency.toUpperCase()
+                : "USD";
             const itemStatus = String(item.status ?? "").toLowerCase();
             const itemRole = String(item.role ?? "").toLowerCase();
             const rowBusy = busyActions.some((key) => key.startsWith(`${id}:`));
@@ -278,10 +294,20 @@ export default function AdminManager({ type }: Props) {
                     ) : null}
                     <div className="min-w-0">
                       <h3 className="break-words font-bold">{String(name)}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{String(item.email ?? item.sellerName ?? item.userId ?? "")}</p>
-                      <p className="mt-2 text-sm">Status: <strong>{String(status)}</strong></p>
-                      <p className="text-sm">{String(item.fullName ?? item.buyerName ?? "")}</p>
-                      {item.price !== undefined && <p>Price: ${String(item.price)}</p>}
+                      <p className="mt-1 text-sm text-muted-foreground">{secondaryText}</p>
+                      <p className="mt-2 text-sm">Status: <strong className={isOrder ? "capitalize" : undefined}>{String(status)}</strong></p>
+                      {!isOrder && <p className="text-sm">{String(item.fullName ?? item.buyerName ?? "")}</p>}
+                      {isOrder ? (
+                        <p className="text-sm">
+                          Amount:{" "}
+                          {new Intl.NumberFormat("en-US", {
+                            style: "currency",
+                            currency: orderCurrency,
+                          }).format(Number.isFinite(orderAmount) ? orderAmount : 0)}
+                        </p>
+                      ) : item.price !== undefined ? (
+                        <p>Price: ${String(item.price)}</p>
+                      ) : null}
                       {Boolean(item.rejectionReason) && <p className="text-sm text-destructive">{String(item.rejectionReason)}</p>}
                     </div>
                   </div>
