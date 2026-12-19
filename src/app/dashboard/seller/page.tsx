@@ -1,5 +1,5 @@
-﻿import DashboardHome from "@/components/dashboard/DashboardHome";
+﻿import SellerOverview from "@/components/seller/SellerOverview";
 
 export default function SellerDashboardPage() {
-  return <DashboardHome role="seller" />;
+  return <SellerOverview />;
 }
