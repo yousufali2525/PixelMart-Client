@@ -185,6 +185,7 @@ function Explore() {
             currentPage={data.pagination.page}
             totalPages={data.pagination.totalPages}
             onPageChange={changePage}
+            showSinglePage
           />
         </>
       )}

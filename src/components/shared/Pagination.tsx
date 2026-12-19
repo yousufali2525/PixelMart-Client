@@ -9,6 +9,7 @@ interface PaginationProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   className?: string;
+  showSinglePage?: boolean;
 }
 
 function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
@@ -23,8 +24,14 @@ function getPageNumbers(current: number, total: number): (number | "ellipsis")[]
   return pages;
 }
 
-export function Pagination({ currentPage, totalPages, onPageChange, className }: PaginationProps) {
-  if (totalPages <= 1) return null;
+export function Pagination({
+  currentPage,
+  totalPages,
+  onPageChange,
+  className,
+  showSinglePage = false,
+}: PaginationProps) {
+  if (totalPages <= 0 || (totalPages === 1 && !showSinglePage)) return null;
 
   const pages = getPageNumbers(currentPage, totalPages);
 
