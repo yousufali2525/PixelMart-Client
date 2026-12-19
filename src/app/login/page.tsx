@@ -166,15 +166,15 @@ function LoginForm() {
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-gradient-to-b from-background via-background to-surface px-4 py-10 sm:px-6 sm:py-16">
-      <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="items-center gap-3 text-center">
+      <Card className="w-full max-w-md rounded-2xl">
+        <CardHeader className="items-center gap-3 px-5 pt-6 text-center sm:px-6">
           <Logo asLink={false} />
           <div className="space-y-1.5">
             <CardTitle className="font-heading text-2xl font-bold">Log in to PixelMart</CardTitle>
             <CardDescription>Welcome back. Access your purchases and dashboard.</CardDescription>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-5 pb-6 sm:px-6">
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -196,7 +196,7 @@ function LoginForm() {
                 required
               />
               {errors.email ? (
-                <p id="email-error" className="text-xs font-medium text-destructive">
+                <p id="email-error" className="text-sm font-medium text-destructive">
                   {errors.email}
                 </p>
               ) : null}
@@ -220,7 +220,7 @@ function LoginForm() {
                 required
               />
               {errors.password ? (
-                <p id="password-error" className="text-xs font-medium text-destructive">
+                <p id="password-error" className="text-sm font-medium text-destructive">
                   {errors.password}
                 </p>
               ) : null}
@@ -250,7 +250,7 @@ function LoginForm() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             New here?{" "}
-            <Link href={registerHref} className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
+            <Link href={registerHref} className="rounded font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
               Create an account
             </Link>
           </p>

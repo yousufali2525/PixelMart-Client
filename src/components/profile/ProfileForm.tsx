@@ -61,7 +61,7 @@ function isHttpsUrl(value: string): boolean {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="text-xs font-medium text-destructive">
+    <p id={id} role="alert" className="text-sm font-medium text-destructive">
       {message}
     </p>
   );
@@ -244,7 +244,7 @@ export default function ProfileForm() {
 
   if (loading) {
     return (
-      <Card>
+      <Card className="rounded-2xl">
         <CardContent className="p-8 text-center text-sm text-muted-foreground">
           Loading profile...
         </CardContent>
@@ -256,10 +256,10 @@ export default function ProfileForm() {
   const displayStatus = status || "active";
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>Account details</CardTitle>
+    <form onSubmit={submit} noValidate className="space-y-8">
+      <Card className="gap-0 rounded-2xl py-0">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+          <CardTitle className="font-heading text-xl font-semibold">Account details</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="capitalize">
               Role: {displayRole}
@@ -269,12 +269,12 @@ export default function ProfileForm() {
             </Badge>
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
+        <CardContent className="p-5 sm:p-6">
+          <div className="space-y-6">
+            <div className="flex min-w-0 flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
               <Avatar src={values.image} name={values.name || values.email} size="lg" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{values.name || "PixelMart user"}</p>
+                <p className="truncate font-semibold text-foreground">{values.name || "PixelMart user"}</p>
                 <p className="truncate text-sm text-muted-foreground">{values.email}</p>
               </div>
             </div>
@@ -354,6 +354,7 @@ export default function ProfileForm() {
                       label="Upload photo"
                       onUploaded={(url) => updateField("image", url)}
                       disabled={saving}
+                      className="w-full sm:w-auto"
                     />
                   </div>
                 </div>
@@ -361,7 +362,7 @@ export default function ProfileForm() {
               </div>
             </div>
 
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving} className="w-full sm:w-auto">
               {saving ? (
                 <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
               ) : (
@@ -375,11 +376,11 @@ export default function ProfileForm() {
 
       {displayRole === "seller" ? (
         <>
-          <Card>
-            <CardHeader>
-              <CardTitle>Seller details</CardTitle>
+          <Card className="gap-0 rounded-2xl py-0">
+            <CardHeader className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+              <CardTitle className="font-heading text-xl font-semibold">Seller details</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-5 sm:p-6">
               <div className="grid gap-5 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="seller-store-name">Store name</Label>
@@ -424,7 +425,7 @@ export default function ProfileForm() {
               {role === "seller" && user?.id ? (
                 <Link
                   href={`/sellers/${user.id}`}
-                  className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  className="mt-5 inline-flex min-h-10 items-center gap-1 rounded-lg text-sm font-medium text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   View public seller profile <ExternalLink className="size-4" />
                 </Link>
@@ -432,17 +433,17 @@ export default function ProfileForm() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Public profile preview</CardTitle>
+          <Card className="gap-0 rounded-2xl py-0">
+            <CardHeader className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
+              <CardTitle className="font-heading text-xl font-semibold">Public profile preview</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-5 sm:p-6">
               {sellerProducts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
                   Your approved products will appear here.
                 </p>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {sellerProducts.map((product, index) => {
                     const id = String(product.id ?? product._id ?? index);
                     const price = Number(product.discountPrice ?? product.price ?? 0);
@@ -450,7 +451,7 @@ export default function ProfileForm() {
                       <Link
                         key={id}
                         href={`/products/${id}`}
-                        className="overflow-hidden rounded-xl border bg-card transition hover:border-primary"
+                        className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
                           <SafeImage
@@ -460,8 +461,8 @@ export default function ProfileForm() {
                           />
                         </div>
                         <div className="p-4">
-                          <p className="line-clamp-2 font-semibold">{product.name ?? "Digital product"}</p>
-                          <p className="mt-2 font-bold">${price.toFixed(2)}</p>
+                          <p className="line-clamp-2 font-semibold text-foreground">{product.name ?? "Digital product"}</p>
+                          <p className="mt-2 font-bold text-foreground">${price.toFixed(2)}</p>
                         </div>
                       </Link>
                     );

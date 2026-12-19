@@ -202,15 +202,15 @@ function RegisterForm() {
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-gradient-to-b from-background via-background to-surface px-4 py-10 sm:px-6 sm:py-16">
-      <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="items-center gap-3 text-center">
+      <Card className="w-full max-w-md rounded-2xl">
+        <CardHeader className="items-center gap-3 px-5 pt-6 text-center sm:px-6">
           <Logo asLink={false} />
           <div className="space-y-1.5">
             <CardTitle className="font-heading text-2xl font-bold">Create your account</CardTitle>
             <CardDescription>Join PixelMart to buy and sell digital products.</CardDescription>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-5 pb-6 sm:px-6">
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Full name</Label>
@@ -229,7 +229,7 @@ function RegisterForm() {
                 required
               />
               {errors.name ? (
-                <p id="name-error" className="text-xs font-medium text-destructive">
+                <p id="name-error" className="text-sm font-medium text-destructive">
                   {errors.name}
                 </p>
               ) : null}
@@ -252,7 +252,7 @@ function RegisterForm() {
                 required
               />
               {errors.email ? (
-                <p id="email-error" className="text-xs font-medium text-destructive">
+                <p id="email-error" className="text-sm font-medium text-destructive">
                   {errors.email}
                 </p>
               ) : null}
@@ -281,15 +281,16 @@ function RegisterForm() {
                     label="Upload photo"
                     onUploaded={(url) => updateField("image", url)}
                     disabled={busy || googleBusy}
+                    className="h-10"
                   />
                 </div>
               </div>
               {errors.image ? (
-                <p id="image-error" className="text-xs font-medium text-destructive">
+                <p id="image-error" className="text-sm font-medium text-destructive">
                   {errors.image}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">Paste a direct image link starting with https:// or upload a photo.</p>
+                <p className="text-xs leading-5 text-muted-foreground">Paste a direct image link starting with https:// or upload a photo.</p>
               )}
             </div>
 
@@ -309,11 +310,11 @@ function RegisterForm() {
                 required
               />
               {errors.password ? (
-                <p id="password-error" className="text-xs font-medium text-destructive">
+                <p id="password-error" className="text-sm font-medium text-destructive">
                   {errors.password}
                 </p>
               ) : (
-                <p id="password-hint" className="text-xs text-muted-foreground">
+                <p id="password-hint" className="text-xs leading-5 text-muted-foreground">
                   At least 6 characters with one uppercase and one lowercase letter.
                 </p>
               )}
@@ -344,7 +345,7 @@ function RegisterForm() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link href={loginHref} className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
+            <Link href={loginHref} className="rounded font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
               Log in
             </Link>
           </p>
