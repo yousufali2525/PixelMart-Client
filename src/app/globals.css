@@ -149,7 +149,19 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .section-padding {
-    @apply py-16 sm:py-20 lg:py-24;
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+  .page-heading {
+    @apply font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl;
+  }
+  .section-heading {
+    @apply font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl;
+  }
+  .select-field {
+    @apply h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .focus-ring {
+    @apply outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:border-ring;
   }
   .text-balance {
     text-wrap: balance;

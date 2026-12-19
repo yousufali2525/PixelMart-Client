@@ -46,7 +46,11 @@ export function Logo({ className, iconOnly = false, asLink = true }: LogoProps) 
   if (!asLink) return content;
 
   return (
-    <Link href="/" aria-label="PixelMart home" className="inline-flex w-fit">
+    <Link
+      href="/"
+      aria-label="PixelMart home"
+      className="inline-flex w-fit shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       {content}
     </Link>
   );

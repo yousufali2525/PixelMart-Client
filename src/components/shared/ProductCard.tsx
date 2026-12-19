@@ -88,7 +88,7 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
             title={inCompare ? "Remove from comparison" : "Add to comparison"}
             onClick={handleCompare}
             className={cn(
-              "flex size-8 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors enabled:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground",
+              "flex size-10 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors enabled:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground sm:size-8",
               inCompare && "text-primary"
             )}
           >
@@ -159,7 +159,7 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
             href={link}
             className={cn(
               buttonVariants({ variant: "default" }),
-              "h-9 shrink-0 rounded-lg px-3.5 text-sm font-semibold shadow-sm transition-colors hover:bg-[color-mix(in_oklch,var(--primary),black_12%)]"
+              "h-10 shrink-0 rounded-lg px-4 text-sm font-semibold shadow-sm"
             )}
           >
             View details
@@ -195,7 +195,7 @@ export function ProductCardSkeleton({ className }: { className?: string }) {
       </div>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-border p-4">
         <Skeleton className="h-6 w-20" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
+        <Skeleton className="h-10 w-28 rounded-lg" />
       </div>
     </div>
   );

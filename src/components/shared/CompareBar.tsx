@@ -24,7 +24,7 @@ export function CompareBar() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3 sm:pb-5">
-      <div className="flex w-full max-w-3xl flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-3 shadow-xl backdrop-blur">
+      <div className="flex w-full max-w-3xl flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-xl backdrop-blur">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <GitCompareArrows className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
@@ -47,7 +47,7 @@ export function CompareBar() {
                   type="button"
                   aria-label={`Remove ${item.name} from comparison`}
                   onClick={() => remove(item.id)}
-                  className="rounded p-0.5 text-muted-foreground transition-colors enabled:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground"
+                  className="rounded-md p-1 text-muted-foreground transition-colors enabled:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -60,12 +60,12 @@ export function CompareBar() {
           <span className="whitespace-nowrap text-xs text-muted-foreground">
             {items.length}/{MAX_COMPARE_ITEMS}
           </span>
-          <Button variant="ghost" size="sm" onClick={clear}>
+          <Button variant="ghost" size="sm" onClick={clear} className="h-10">
             Clear
           </Button>
           <Link
             href="/compare"
-            className={cn(buttonVariants({ size: "sm" }), "whitespace-nowrap")}
+            className={cn(buttonVariants({ size: "sm" }), "h-10 whitespace-nowrap px-4")}
           >
             Compare
           </Link>

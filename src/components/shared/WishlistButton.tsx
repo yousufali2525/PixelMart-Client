@@ -97,7 +97,7 @@ export function WishlistButton({ product, variant = "icon", className }: Wishlis
       aria-pressed={inWishlist}
       title={label}
       className={cn(
-        "flex size-8 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors enabled:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground",
+        "flex size-10 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors enabled:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground sm:size-8",
         inWishlist && "text-red-500 enabled:hover:text-red-600",
         className
       )}

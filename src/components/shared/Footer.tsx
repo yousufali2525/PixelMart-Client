@@ -51,38 +51,49 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t bg-muted/40">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+    <footer className="mt-auto border-t border-border bg-muted/40">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8 lg:py-16">
+        <div className="min-w-0">
           <Logo />
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
             PixelMart is a multi-vendor digital marketplace where creators sell and buyers discover premium digital products.
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 text-sm" aria-label="Quick links">
-          <h2 className="font-semibold text-foreground">Quick Links</h2>
+        <nav className="flex min-w-0 flex-col gap-3 text-sm" aria-label="Quick links">
+          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-foreground">Quick Links</h2>
           {quickLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-muted-foreground transition-colors hover:text-primary">
+            <Link
+              key={link.href}
+              href={link.href}
+              className="w-fit rounded text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <nav className="flex flex-col gap-2 text-sm" aria-label="Legal">
-          <h2 className="font-semibold text-foreground">Legal</h2>
+        <nav className="flex min-w-0 flex-col gap-3 text-sm" aria-label="Legal">
+          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-foreground">Legal</h2>
           {legalLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-muted-foreground transition-colors hover:text-primary">
+            <Link
+              key={link.href}
+              href={link.href}
+              className="w-fit rounded text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex flex-col gap-3 text-sm">
-          <h2 className="font-semibold text-foreground">Contact</h2>
-          <a href={`mailto:${env.supportEmail}`} className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary">
-            <Mail className="size-4" aria-hidden="true" />
-            {env.supportEmail}
+        <div className="flex min-w-0 flex-col gap-3 text-sm">
+          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-foreground">Contact</h2>
+          <a
+            href={`mailto:${env.supportEmail}`}
+            className="inline-flex w-fit max-w-full items-center gap-2 break-all text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Mail className="size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 break-all">{env.supportEmail}</span>
           </a>
           <p className="text-muted-foreground">Dhaka, Bangladesh</p>
           <div className="flex items-center gap-3 pt-1">
@@ -95,7 +106,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer noopener"
                   aria-label={item.label}
-                  className="inline-flex size-9 items-center justify-center rounded-full border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <Icon className="size-4" />
                 </a>
@@ -104,10 +115,11 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t px-4 py-4 text-center text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} PixelMart. All rights reserved.
+      <div className="border-t border-border">
+        <div className="mx-auto max-w-7xl px-4 py-5 text-center text-sm text-muted-foreground sm:px-6 lg:px-8">
+          &copy; {new Date().getFullYear()} PixelMart. All rights reserved.
+        </div>
       </div>
     </footer>
   );
 }
-

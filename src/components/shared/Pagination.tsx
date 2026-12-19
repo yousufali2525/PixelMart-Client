@@ -46,13 +46,13 @@ export function Pagination({
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
         aria-label="Go to previous page"
-        className="gap-1.5"
+        className="h-10 gap-1.5 px-3"
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         <span className="hidden sm:inline">Previous</span>
       </Button>
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         {pages.map((page, idx) =>
           page === "ellipsis" ? (
             <span
@@ -70,7 +70,7 @@ export function Pagination({
               onClick={() => onPageChange(page)}
               aria-label={`Go to page ${page}`}
               aria-current={page === currentPage ? "page" : undefined}
-              className="min-w-9"
+              className="h-10 min-w-10"
             >
               {page}
             </Button>
@@ -84,7 +84,7 @@ export function Pagination({
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
         aria-label="Go to next page"
-        className="gap-1.5"
+        className="h-10 gap-1.5 px-3"
       >
         <span className="hidden sm:inline">Next</span>
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
