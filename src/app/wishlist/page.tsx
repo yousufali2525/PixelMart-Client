@@ -27,7 +27,7 @@ function WishlistContent() {
   }, [user, sync]);
 
   async function retry() {
-    if (!user) return;
+    if (!user || loading) return;
     try {
       await load(user.id, true);
     } catch {
@@ -36,7 +36,7 @@ function WishlistContent() {
   }
 
   async function handleRemove(productId: string) {
-    if (!user) return;
+    if (!user || pending.includes(productId)) return;
     try {
       await remove(productId, user.id);
       toast.success("Removed from wishlist");
@@ -70,7 +70,12 @@ function WishlistContent() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void retry()} disabled={loading}>
-            <RefreshCw className="mr-2 size-4" /> Refresh
+            {loading ? (
+              <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            ) : (
+              <RefreshCw className="mr-2 size-4" />
+            )}
+            {loading ? "Refreshing..." : "Refresh"}
           </Button>
           <Link href="/explore" className="inline-flex">
             <Button>Explore Products</Button>
@@ -82,7 +87,14 @@ function WishlistContent() {
         <Card>
           <CardContent className="space-y-4 p-10 text-center">
             <p className="text-sm text-destructive" role="alert">{error}</p>
-            <Button onClick={() => void retry()}>Try Again</Button>
+            <Button onClick={() => void retry()} disabled={loading}>
+              {loading ? (
+                <>
+                  <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                  Trying again...
+                </>
+              ) : "Try Again"}
+            </Button>
           </CardContent>
         </Card>
       ) : items.length === 0 ? (
@@ -112,7 +124,12 @@ function WishlistContent() {
                   disabled={pending.includes(product.id)}
                   onClick={() => void handleRemove(product.id)}
                 >
-                  Remove
+                  {pending.includes(product.id) ? (
+                    <>
+                      <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                      Removing...
+                    </>
+                  ) : "Remove"}
                 </Button>
               }
             />

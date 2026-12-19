@@ -58,6 +58,7 @@ function Explore() {
 
   function applyFilters(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     const next = new URLSearchParams();
     new FormData(e.currentTarget).forEach((value, key) => {
       if (value) next.set(key, String(value));
@@ -149,8 +150,17 @@ function Explore() {
           <Input id="fileType" name="fileType" placeholder="e.g. zip" defaultValue={get("fileType")} className="h-10" />
         </div>
         <div className="flex items-end gap-2">
-          <Button type="submit" className="h-10 flex-1">
-            <SlidersHorizontal className="mr-2 size-4" /> Apply
+          <Button type="submit" className="h-10 flex-1" disabled={loading}>
+            {loading ? (
+              <>
+                <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                Applying...
+              </>
+            ) : (
+              <>
+                <SlidersHorizontal className="mr-2 size-4" /> Apply
+              </>
+            )}
           </Button>
         </div>
       </form>

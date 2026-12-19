@@ -104,6 +104,7 @@ function RegisterForm() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || googleBusy) return;
     const nextErrors: RegisterErrors = {};
     const name = values.name.trim();
     const email = values.email.trim();

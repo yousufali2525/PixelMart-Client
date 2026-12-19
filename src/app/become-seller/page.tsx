@@ -23,6 +23,7 @@ export default function BecomeSellerPage() {
   const { isAuthenticated, isLoading, role, refetch } = useAuthContext();
 
   const [app, setApp] = useState<Application | null>(null);
+  const [appLoading, setAppLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -33,6 +34,8 @@ export default function BecomeSellerPage() {
       setApp(res.data);
     } catch {
       setApp(null);
+    } finally {
+      setAppLoading(false);
     }
   }, []);
 
@@ -49,6 +52,7 @@ export default function BecomeSellerPage() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
 
     const form = e.currentTarget;
     const body = Object.fromEntries(new FormData(form));
@@ -84,7 +88,14 @@ export default function BecomeSellerPage() {
         Become a seller
       </h1>
 
-      {role === "seller" || app?.status === "approved" ? (
+      {appLoading ? (
+        <div className="mt-6 space-y-4" aria-busy="true" aria-label="Loading application status">
+          <div className="h-28 animate-pulse rounded-xl border bg-muted/40" />
+          <div className="h-10 animate-pulse rounded-lg border bg-muted/40" />
+          <div className="h-24 animate-pulse rounded-lg border bg-muted/40" />
+          <div className="h-10 w-40 animate-pulse rounded-lg bg-muted/40" />
+        </div>
+      ) : role === "seller" || app?.status === "approved" ? (
         <div className="mt-6 rounded-xl border p-5">
           <Badge>Approved</Badge>
           <p className="mt-3 font-semibold">
@@ -159,6 +170,9 @@ export default function BecomeSellerPage() {
             />
 
             <Button type="submit" disabled={busy}>
+              {busy && (
+                <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              )}
               {busy ? "Submitting..." : "Submit application"}
             </Button>
           </form>

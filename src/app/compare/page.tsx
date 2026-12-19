@@ -82,6 +82,11 @@ export default function ComparePage() {
     };
   }, [key, refresh]);
 
+  function reload() {
+    setLoading(true);
+    setRefresh((value) => value + 1);
+  }
+
   if (!hydrated || (!items.length && loading)) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10">
@@ -165,10 +170,19 @@ export default function ComparePage() {
         <div className="flex gap-2">
           <Button
             variant="outline"
-            onClick={() => setRefresh((value) => value + 1)}
+            onClick={reload}
             disabled={loading}
           >
-            <RefreshCw className="mr-2 size-4" /> Refresh
+            {loading ? (
+              <>
+                <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                Refreshing...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="mr-2 size-4" /> Refresh
+              </>
+            )}
           </Button>
           <Button variant="outline" onClick={clear}>
             Clear all
@@ -180,7 +194,7 @@ export default function ComparePage() {
         <Card>
           <CardContent className="space-y-4 p-10 text-center">
             <p className="text-sm text-destructive" role="alert">{error}</p>
-            <Button onClick={() => setRefresh((value) => value + 1)}>Try Again</Button>
+            <Button onClick={reload} disabled={loading}>Try Again</Button>
           </CardContent>
         </Card>
       ) : loading ? (

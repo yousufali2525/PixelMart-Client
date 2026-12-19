@@ -31,6 +31,7 @@ export default function RecommendationsPage() {
 
   async function search(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     const value = query.trim();
     if (value.length < 3 || value.length > 300) {
       setError("Please describe what you need in 3 to 300 characters.");

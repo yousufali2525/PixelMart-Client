@@ -12,6 +12,7 @@ export default function ContactPage() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending) return;
     setSending(true);
     setTimeout(() => {
       toast.success("Message sent. We will reply soon.");
@@ -28,7 +29,12 @@ export default function ContactPage() {
         <Input name="email" type="email" placeholder="Your email" required />
         <Textarea name="message" placeholder="Your message" rows={5} required />
         <Button type="submit" disabled={sending}>
-          {sending ? "Sending..." : "Send message"}
+          {sending ? (
+            <>
+              <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              Sending...
+            </>
+          ) : "Send message"}
         </Button>
       </form>
     </StaticPage>

@@ -63,6 +63,7 @@ export default function CartPage() {
   }
 
   async function pay() {
+    if (paying) return;
     if (!isAuthenticated || role !== "buyer") {
       toast.error("Only buyers can purchase products");
       return;
@@ -291,7 +292,12 @@ export default function CartPage() {
                 onClick={pay}
                 disabled={paying || isBlocked}
               >
-                {paying ? "Validating checkout..." : "Proceed to Payment"}
+                {paying ? (
+                  <>
+                    <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                    Validating checkout...
+                  </>
+                ) : "Proceed to Payment"}
               </Button>
             )}
 

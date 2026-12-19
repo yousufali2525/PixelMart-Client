@@ -77,6 +77,7 @@ function LoginForm() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || googleBusy) return;
     const nextErrors: LoginErrors = {};
     const trimmedEmail = email.trim();
 
