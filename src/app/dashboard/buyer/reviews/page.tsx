@@ -48,16 +48,41 @@ export default function BuyerReviewsPage() {
         api.get(endpoints.reviews.mine),
         api.get(endpoints.orders.mine),
       ]);
-      setReviews(
-        reviewResponse.status === "fulfilled" ? rowsFrom(reviewResponse.value) : []
+      const reviewData =
+        reviewResponse.status === "fulfilled" ? rowsFrom(reviewResponse.value) : [];
+      setReviews(reviewData);
+      const reviewedProductIds = new Set(
+        reviewData
+          .map((review) => review.productId)
+          .filter((id): id is string => Boolean(id))
       );
-      const orders = orderResponse.status === "fulfilled" ? rowsFrom(orderResponse.value) : [];
+      const orderValue =
+        orderResponse.status === "fulfilled"
+          ? (orderResponse.value as { data?: { orders?: unknown } } | undefined)
+          : undefined;
+      const orders = Array.isArray(orderValue?.data?.orders)
+        ? (orderValue.data.orders as Array<Record<string, unknown>>)
+        : [];
       const seen = new Set<string>();
-      const products = orders.flatMap((order) =>
-        ((order as Record<string, unknown>).items ?? []) as Array<{ productId?: string; name?: string }>
-      )
+      const products = orders
+        .filter(
+          (order) =>
+            order.orderStatus === "completed" &&
+            (order.payment as { status?: string } | undefined)?.status === "paid"
+        )
+        .flatMap((order) =>
+          Array.isArray(order.items)
+            ? (order.items as Array<{ productId?: string; name?: string }>)
+            : []
+        )
         .filter((item) => {
-          if (!item.productId || seen.has(item.productId)) return false;
+          if (
+            !item.productId ||
+            seen.has(item.productId) ||
+            reviewedProductIds.has(item.productId)
+          ) {
+            return false;
+          }
           seen.add(item.productId);
           return true;
         })
