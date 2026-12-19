@@ -47,7 +47,7 @@ export function CompareBar() {
                   type="button"
                   aria-label={`Remove ${item.name} from comparison`}
                   onClick={() => remove(item.id)}
-                  className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+                  className="rounded p-0.5 text-muted-foreground transition-colors enabled:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground"
                 >
                   <X className="size-3.5" />
                 </button>

@@ -88,7 +88,7 @@ export function ProductCard({ product, className, action, href }: ProductCardPro
             title={inCompare ? "Remove from comparison" : "Add to comparison"}
             onClick={handleCompare}
             className={cn(
-              "flex size-8 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50",
+              "flex size-8 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md ring-1 ring-black/5 backdrop-blur-sm transition-colors enabled:hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground",
               inCompare && "text-primary"
             )}
           >

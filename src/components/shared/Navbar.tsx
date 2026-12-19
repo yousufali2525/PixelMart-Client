@@ -14,6 +14,7 @@ import { Logo } from "./Logo";
 export function Navbar() {
   const { isAuthenticated, isLoading, role, user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -26,9 +27,15 @@ export function Navbar() {
   ];
 
   async function logout() {
-    await signOut();
-    setOpen(false);
-    router.push("/");
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await signOut();
+      setOpen(false);
+      router.push("/");
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   const items = (
@@ -49,8 +56,13 @@ export function Navbar() {
       {isLoading ? null : isAuthenticated ? (
         <div className="flex items-center gap-2">
           <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
-          <Button variant="outline" onClick={logout}>
-            Logout
+          <Button variant="outline" onClick={logout} disabled={loggingOut}>
+            {loggingOut ? (
+              <>
+                <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                Logging out...
+              </>
+            ) : "Logout"}
           </Button>
         </div>
       ) : (
