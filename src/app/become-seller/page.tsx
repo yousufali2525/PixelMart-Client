@@ -5,7 +5,9 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { api, endpoints } from "@/lib/api";
@@ -83,101 +85,156 @@ export default function BecomeSellerPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="font-heading text-3xl font-bold">
-        Become a seller
-      </h1>
-
-      {appLoading ? (
-        <div className="mt-6 space-y-4" aria-busy="true" aria-label="Loading application status">
-          <div className="h-28 animate-pulse rounded-xl border bg-muted/40" />
-          <div className="h-10 animate-pulse rounded-lg border bg-muted/40" />
-          <div className="h-24 animate-pulse rounded-lg border bg-muted/40" />
-          <div className="h-10 w-40 animate-pulse rounded-lg bg-muted/40" />
-        </div>
-      ) : role === "seller" || app?.status === "approved" ? (
-        <div className="mt-6 rounded-xl border p-5">
-          <Badge>Approved</Badge>
-          <p className="mt-3 font-semibold">
-            You are a seller!
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            You can now manage your store and upload digital products.
-          </p>
-          <Button className="mt-4" onClick={() => router.push("/dashboard/seller")}>
-            Go to Seller Dashboard
-          </Button>
-        </div>
-      ) : app?.status === "pending" ? (
-        <div className="mt-6 rounded-xl border p-5">
-          <Badge>Pending</Badge>
-          <p className="mt-3 font-semibold">{app.storeName}</p>
-          <p className="text-sm text-muted-foreground">
-            Your application is under review.
-          </p>
-        </div>
-      ) : (
-        <>
-          {app?.status === "rejected" && (
-            <div className="mt-6 rounded-xl border border-destructive p-4">
-              <Badge variant="destructive">Rejected</Badge>
-              <p className="mt-2 text-sm">
-                {app.rejectionReason || "You can apply again."}
+    <main className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-gradient-to-b from-background via-background to-surface px-4 py-10 sm:px-6 sm:py-16">
+      <Card className="w-full max-w-[640px] gap-5 px-2 py-6 shadow-sm">
+        <CardHeader>
+          <CardTitle className="font-heading text-2xl font-bold sm:text-3xl">
+            Become a seller
+          </CardTitle>
+          <CardDescription>
+            Tell us about your store. Our team reviews every application.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {appLoading ? (
+            <div className="space-y-4" aria-busy="true" aria-label="Loading application status">
+              <div className="h-28 animate-pulse rounded-xl border bg-muted/40" />
+              <div className="h-10 animate-pulse rounded-lg border bg-muted/40" />
+              <div className="h-24 animate-pulse rounded-lg border bg-muted/40" />
+              <div className="h-10 w-40 animate-pulse rounded-lg bg-muted/40" />
+            </div>
+          ) : role === "seller" || app?.status === "approved" ? (
+            <div className="rounded-xl border p-5">
+              <Badge>Approved</Badge>
+              <p className="mt-3 font-semibold">
+                You are a seller!
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                You can now manage your store and upload digital products.
+              </p>
+              <Button className="mt-4" onClick={() => router.push("/dashboard/seller")}>
+                Go to Seller Dashboard
+              </Button>
+            </div>
+          ) : app?.status === "pending" ? (
+            <div className="rounded-xl border p-5">
+              <Badge>Pending</Badge>
+              <p className="mt-3 font-semibold">{app.storeName}</p>
+              <p className="text-sm text-muted-foreground">
+                Your application is under review.
               </p>
             </div>
-          )}
-
-          <form onSubmit={submit} className="mt-6 space-y-4">
-            <Input
-              name="storeName"
-              placeholder="Store name"
-              required
-              minLength={3}
-              maxLength={60}
-            />
-
-            <Textarea
-              name="storeDescription"
-              placeholder="Describe your store"
-              rows={4}
-              required
-              minLength={20}
-              maxLength={1000}
-            />
-
-            <Input
-              name="contactPhone"
-              type="tel"
-              placeholder="Contact phone number"
-              required
-            />
-
-            <Input
-              name="portfolioUrl"
-              type="url"
-              placeholder="Portfolio URL (optional)"
-            />
-
-            <Textarea
-              name="experience"
-              placeholder="Your experience (optional)"
-              rows={3}
-            />
-
-            <Input
-              name="productTypes"
-              placeholder="What products will you sell? (optional)"
-            />
-
-            <Button type="submit" disabled={busy}>
-              {busy && (
-                <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          ) : (
+            <>
+              {app?.status === "rejected" && (
+                <div className="mb-6 rounded-xl border border-destructive p-4">
+                  <Badge variant="destructive">Rejected</Badge>
+                  <p className="mt-2 text-sm">
+                    {app.rejectionReason || "You can apply again."}
+                  </p>
+                </div>
               )}
-              {busy ? "Submitting..." : "Submit application"}
-            </Button>
-          </form>
-        </>
-      )}
-    </div>
+
+              <form onSubmit={submit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="storeName">
+                    Store name
+                    <span className="text-destructive" aria-hidden="true">*</span>
+                  </Label>
+                  <Input
+                    id="storeName"
+                    name="storeName"
+                    placeholder="Store name"
+                    required
+                    minLength={3}
+                    maxLength={60}
+                    className="h-10"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="storeDescription">
+                    Store description
+                    <span className="text-destructive" aria-hidden="true">*</span>
+                  </Label>
+                  <Textarea
+                    id="storeDescription"
+                    name="storeDescription"
+                    placeholder="Describe your store"
+                    rows={4}
+                    required
+                    minLength={20}
+                    maxLength={1000}
+                    className="min-h-28"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="contactPhone">
+                    Contact phone number
+                    <span className="text-destructive" aria-hidden="true">*</span>
+                  </Label>
+                  <Input
+                    id="contactPhone"
+                    name="contactPhone"
+                    type="tel"
+                    placeholder="Contact phone number"
+                    required
+                    className="h-10"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="portfolioUrl">
+                    Portfolio URL
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="portfolioUrl"
+                    name="portfolioUrl"
+                    type="url"
+                    placeholder="Portfolio URL (optional)"
+                    className="h-10"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="experience">
+                    Experience
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Textarea
+                    id="experience"
+                    name="experience"
+                    placeholder="Your experience (optional)"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="productTypes">
+                    Products you will sell
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="productTypes"
+                    name="productTypes"
+                    placeholder="What products will you sell? (optional)"
+                    className="h-10"
+                  />
+                </div>
+
+                <Button type="submit" className="h-10 w-full" disabled={busy}>
+                  {busy && (
+                    <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                  )}
+                  {busy ? "Submitting..." : "Submit application"}
+                </Button>
+              </form>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </main>
   );
 }
