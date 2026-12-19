@@ -82,7 +82,12 @@ export default function SellerReviewsPage() {
           <p className="mt-2 text-muted-foreground">Customer feedback across all your products.</p>
         </div>
         <Button variant="outline" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="mr-2 size-4" /> Refresh
+          {loading ? (
+            <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          ) : (
+            <RefreshCw className="mr-2 size-4" />
+          )}
+          {loading ? "Refreshing..." : "Refresh"}
         </Button>
       </div>
 
