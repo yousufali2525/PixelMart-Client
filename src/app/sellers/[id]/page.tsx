@@ -93,13 +93,13 @@ export default function SellerProfilePage() {
 
   if (loading) {
     return (
-      <main className="mx-auto min-h-screen max-w-6xl px-4 py-12">
-        <Card>
-          <CardContent className="flex flex-wrap items-center gap-5 p-8">
-            <Skeleton className="size-16 rounded-full" />
-            <div className="space-y-2">
-              <Skeleton className="h-7 w-48" />
-              <Skeleton className="h-4 w-72" />
+      <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+        <Card className="rounded-2xl">
+          <CardContent className="flex flex-wrap items-center gap-5 p-6 sm:p-8">
+            <Skeleton className="size-16 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-7 w-48 max-w-full" />
+              <Skeleton className="h-4 w-72 max-w-full" />
             </div>
           </CardContent>
         </Card>
@@ -112,7 +112,7 @@ export default function SellerProfilePage() {
       </main>
     );
   }
-  if (error || !seller) return <main className="mx-auto max-w-5xl px-4 py-16"><p className="text-destructive">{error || "Seller not found."}</p></main>;
+  if (error || !seller) return <main className="mx-auto w-full max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8"><p className="break-words text-sm text-destructive">{error || "Seller not found."}</p></main>;
 
   const sellerName = String(seller.storeName ?? seller.name ?? "Seller");
   const rawProducts = Array.isArray(seller.products) ? seller.products as Record<string, unknown>[] : [];
@@ -120,13 +120,20 @@ export default function SellerProfilePage() {
     toProduct(product, index, params.id, sellerName)
   );
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-4 py-12">
-      <Card><CardContent className="flex flex-wrap items-center gap-5 p-8">
-        <Avatar src={typeof seller.image === "string" ? seller.image : ""} name={sellerName} size="xl" />
-        <div><h1 className="text-3xl font-bold">{sellerName}</h1><p className="mt-2 text-muted-foreground">{String(seller.bio ?? seller.storeDescription ?? "")}</p></div>
-      </CardContent></Card>
-      <h2 className="mb-5 mt-10 text-2xl font-bold">Products</h2>
-      {products.length === 0 ? <p className="text-muted-foreground">No published products found.</p> : (
+    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+      <Card className="rounded-2xl">
+        <CardContent className="flex flex-wrap items-center gap-5 p-6 sm:p-8">
+          <Avatar src={typeof seller.image === "string" ? seller.image : ""} name={sellerName} size="xl" />
+          <div className="min-w-0">
+            <h1 className="page-heading break-words">{sellerName}</h1>
+            <p className="mt-2 max-w-2xl break-words text-base leading-7 text-muted-foreground">{String(seller.bio ?? seller.storeDescription ?? "")}</p>
+          </div>
+        </CardContent>
+      </Card>
+      <h2 className="mb-6 mt-10 section-heading">Products</h2>
+      {products.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm text-muted-foreground sm:p-10">No published products found.</p>
+      ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />

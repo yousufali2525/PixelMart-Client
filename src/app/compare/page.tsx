@@ -89,10 +89,10 @@ export default function ComparePage() {
 
   if (!hydrated || (!items.length && loading)) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold">Compare products</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1 className="page-heading">Compare products</h1>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
             Compare price, category, file type, and rating side by side.
           </p>
         </div>
@@ -105,16 +105,18 @@ export default function ComparePage() {
 
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <Card>
-          <CardContent className="flex flex-col items-center p-12 text-center">
-            <GitCompareArrows className="size-12 text-muted-foreground" />
-            <h1 className="mt-4 text-2xl font-bold">Nothing to compare yet</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+      <main className="mx-auto w-full max-w-xl px-4 py-16 sm:px-6 sm:py-20">
+        <Card className="rounded-2xl">
+          <CardContent className="flex flex-col items-center p-8 text-center sm:p-12">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <GitCompareArrows className="size-7" aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 font-heading text-2xl font-bold tracking-tight text-foreground">Nothing to compare yet</h1>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
               Add up to 3 products from Explore, then come back to compare them.
             </p>
-            <Link href="/explore" className="mt-6 inline-flex">
-              <Button>Browse Products</Button>
+            <Link href="/explore" className={cn(buttonVariants(), "mt-6")}>
+              Browse Products
             </Link>
           </CardContent>
         </Card>
@@ -159,15 +161,15 @@ export default function ComparePage() {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Compare products</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1 className="page-heading">Compare products</h1>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
             Compare price, category, file type, and rating side by side.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={reload}
@@ -191,9 +193,9 @@ export default function ComparePage() {
       </div>
 
       {error ? (
-        <Card>
-          <CardContent className="space-y-4 p-10 text-center">
-            <p className="text-sm text-destructive" role="alert">{error}</p>
+        <Card className="rounded-2xl">
+          <CardContent className="space-y-4 p-8 text-center sm:p-10">
+            <p className="break-words text-sm leading-6 text-destructive" role="alert">{error}</p>
             <Button onClick={reload} disabled={loading}>Try Again</Button>
           </CardContent>
         </Card>
@@ -204,22 +206,22 @@ export default function ComparePage() {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <Card>
-          <CardContent className="p-10 text-center text-muted-foreground">
+        <Card className="rounded-2xl">
+          <CardContent className="p-8 text-center text-sm leading-6 text-muted-foreground sm:p-10">
             No approved products were found for this comparison.
           </CardContent>
         </Card>
       ) : (
         <>
           {products.length < items.length && (
-            <p className="mb-4 text-sm text-amber-600">
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-800">
               Some selected products are no longer available and were removed from the comparison.
             </p>
           )}
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
-              <div key={product.id} className="flex h-full flex-col gap-4">
+              <div key={product.id} className="flex h-full min-w-0 flex-col gap-4">
                 <ProductCard
                   product={product}
                   className="h-auto"
@@ -228,20 +230,20 @@ export default function ComparePage() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-9 px-3"
+                      className="h-10 px-4"
                       onClick={() => remove(product.id)}
                     >
                       Remove
                     </Button>
                   }
                 />
-                <Card className="flex-1">
-                  <CardContent className="p-4">
-                    <dl className="space-y-2 text-sm">
+                <Card className="flex-1 rounded-2xl">
+                  <CardContent className="p-4 sm:p-5">
+                    <dl className="space-y-2.5 text-sm">
                       {rows.map((row) => (
                         <div key={row.label} className="flex items-start justify-between gap-4">
                           <dt className="shrink-0 text-muted-foreground">{row.label}</dt>
-                          <dd className="min-w-0 text-right font-medium">{row.render(product)}</dd>
+                          <dd className="min-w-0 break-words text-right font-medium">{row.render(product)}</dd>
                         </div>
                       ))}
                     </dl>

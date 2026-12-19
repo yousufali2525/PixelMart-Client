@@ -67,11 +67,11 @@ export default function ProductDetailsPage() {
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-4 py-16 text-muted-foreground">Loading product details...</div>;
+    return <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-16 text-muted-foreground sm:px-6 lg:px-8">Loading product details...</div>;
   }
 
   if (error || !product) {
-    return <div className="mx-auto max-w-6xl px-4 py-16 text-destructive" role="alert">{error || "Product not found"}</div>;
+    return <div className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-destructive sm:px-6 lg:px-8" role="alert">{error || "Product not found"}</div>;
   }
 
   const finalPrice = product.discountPrice ?? product.price;
@@ -80,20 +80,24 @@ export default function ProductDetailsPage() {
   const isOwnProduct = role === "seller" && user?.id === product.sellerId;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div>
-          <SafeImage src={image || product.thumbnail} alt={product.name} className="aspect-[4/3] w-full rounded-xl border bg-muted object-cover" />
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="min-w-0">
+          <SafeImage
+            src={image || product.thumbnail}
+            alt={product.name}
+            className="aspect-[4/3] w-full rounded-2xl border border-border bg-muted object-cover shadow-sm"
+          />
           {images.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            <div className="mt-4 flex gap-2.5 overflow-x-auto pb-2">
               {images.map((src, index) => (
                 <button
                   key={`${src}-${index}`}
                   onClick={() => setImage(src)}
                   aria-label={`Show preview image ${index + 1}`}
-                  className={`shrink-0 rounded-md border ${image === src ? "ring-2 ring-primary" : ""}`}
+                  className={`shrink-0 rounded-lg border border-border bg-background p-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${image === src ? "ring-2 ring-primary ring-offset-2" : "hover:border-primary/50"}`}
                 >
-                  <div className="size-16 overflow-hidden rounded-md bg-muted">
+                  <div className="size-16 overflow-hidden rounded-md bg-muted sm:size-20">
                     <SafeImage src={src} alt={`${product.name} preview ${index + 1}`} className="h-full w-full object-cover" />
                   </div>
                 </button>
@@ -102,42 +106,42 @@ export default function ProductDetailsPage() {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <Badge variant="secondary">{product.categoryName}</Badge>
-          <h1 className="mt-3 font-heading text-3xl font-bold">{product.name}</h1>
-          <p className="mt-2 text-muted-foreground">{product.shortDescription}</p>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <h1 className="mt-3 break-words text-balance font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{product.name}</h1>
+          <p className="mt-3 text-base leading-7 text-muted-foreground">{product.shortDescription}</p>
+          <p className="mt-4 break-words text-sm leading-6 text-muted-foreground">
             By{" "}
-            <Link href={`/sellers/${product.sellerId}`} className="font-semibold text-foreground underline underline-offset-4">
+            <Link href={`/sellers/${product.sellerId}`} className="rounded font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
               {product.sellerName}
             </Link>
             {" - "}Rating {product.rating.toFixed(1)}/5 ({product.reviewCount} reviews)
           </p>
 
-          <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-3xl font-bold">${finalPrice.toFixed(2)}</span>
+          <div className="mt-6 flex flex-wrap items-baseline gap-3">
+            <span className="text-3xl font-bold tracking-tight text-foreground">${finalPrice.toFixed(2)}</span>
             {product.discountPrice !== null && (
-              <span className="text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+              <span className="text-base text-muted-foreground line-through">${product.price.toFixed(2)}</span>
             )}
           </div>
 
-          <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
-            <div>
+          <dl className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-border bg-muted/20 p-4 text-sm sm:grid-cols-3">
+            <div className="min-w-0">
               <dt className="text-muted-foreground">File type</dt>
-              <dd className="font-medium">{product.fileType}</dd>
+              <dd className="mt-0.5 break-words font-medium text-foreground">{product.fileType}</dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="text-muted-foreground">File size</dt>
-              <dd className="font-medium">{product.fileSize} MB</dd>
+              <dd className="mt-0.5 break-words font-medium text-foreground">{product.fileSize} MB</dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="text-muted-foreground">Last updated</dt>
-              <dd className="font-medium">{new Date(product.updatedAt).toLocaleDateString()}</dd>
+              <dd className="mt-0.5 break-words font-medium text-foreground">{new Date(product.updatedAt).toLocaleDateString()}</dd>
             </div>
           </dl>
 
           {product.tags.length > 0 && (
-            <div className="mt-4">
+            <div className="mt-5">
               <p className="text-sm font-medium text-muted-foreground">Tags</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {product.tags.map((tag) => (
@@ -153,29 +157,29 @@ export default function ProductDetailsPage() {
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={() => purchase(true)} disabled={isOwnProduct}>Buy Now</Button>
-            <Button variant="outline" onClick={() => purchase(false)} disabled={isOwnProduct}>Add to Cart</Button>
-            <WishlistButton product={product} variant="full" />
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Button onClick={() => purchase(true)} disabled={isOwnProduct} className="w-full sm:w-auto">Buy Now</Button>
+            <Button variant="outline" onClick={() => purchase(false)} disabled={isOwnProduct} className="w-full sm:w-auto">Add to Cart</Button>
+            <WishlistButton product={product} variant="full" className="w-full sm:w-auto" />
             {isOwnProduct && (
               <p className="w-full text-sm text-muted-foreground">You cannot purchase your own product.</p>
             )}
           </div>
 
-          <Card className="mt-6">
-            <CardHeader className="pb-3">
+          <Card className="mt-8">
+            <CardHeader className="pb-2">
               <CardTitle className="text-base">Order Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <div className="flex items-center justify-between">
+            <CardContent className="space-y-2.5 text-sm">
+              <div className="flex items-center justify-between gap-4">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>${product.price.toFixed(2)}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <span className="text-muted-foreground">Discount</span>
                 <span className="text-green-600">-${discount.toFixed(2)}</span>
               </div>
-              <div className="flex items-center justify-between border-t pt-2 font-semibold">
+              <div className="flex items-center justify-between gap-4 border-t border-border pt-3 font-semibold">
                 <span>Final amount</span>
                 <span>${finalPrice.toFixed(2)}</span>
               </div>
@@ -184,9 +188,9 @@ export default function ProductDetailsPage() {
         </div>
       </div>
 
-      <section className="mt-12">
-        <h2 className="font-heading text-2xl font-bold">Description</h2>
-        <p className="mt-3 whitespace-pre-line leading-7 text-muted-foreground">{product.description}</p>
+      <section className="mt-12 border-t border-border pt-10">
+        <h2 className="section-heading">Description</h2>
+        <p className="mt-4 max-w-3xl whitespace-pre-line break-words text-base leading-7 text-muted-foreground">{product.description}</p>
       </section>
 
       <ReviewPanel productId={id} />

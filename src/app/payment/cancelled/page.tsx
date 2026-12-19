@@ -3,10 +3,12 @@ import { buttonVariants } from "@/components/ui/button";
 
 export default function PaymentCancelledPage() {
   return (
-    <div className="mx-auto max-w-md px-4 py-20 text-center">
-      <h1 className="font-heading text-3xl font-bold">Payment cancelled</h1>
-      <p className="mt-3 text-muted-foreground">Your cart is still saved.</p>
-      <Link href="/cart" className={`${buttonVariants()} mt-6`}>Back to cart</Link>
-    </div>
+    <main className="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-20">
+      <div className="mx-auto w-full max-w-lg">
+        <h1 className="page-heading">Payment cancelled</h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">Your cart is still saved.</p>
+        <Link href="/cart" className={`${buttonVariants()} mt-7 min-w-40`}>Back to cart</Link>
+      </div>
+    </main>
   );
 }

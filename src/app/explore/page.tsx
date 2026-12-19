@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { api, endpoints } from "@/lib/api";
 import type { ApiResponse, Category, ProductList } from "@/types";
 
-const selectClass = "h-10 w-full rounded-lg border bg-background px-3 text-sm";
+const selectClass =
+  "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 const FILTER_KEYS = ["search", "category", "sort", "minPrice", "maxPrice", "rating", "fileType"] as const;
 
@@ -118,18 +119,18 @@ function Explore() {
   const data = result?.data;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
       <div className="mb-8">
-        <h1 className="font-heading text-3xl font-bold tracking-tight">Explore products</h1>
-        <p className="mt-2 text-muted-foreground">Find the perfect digital asset with filters and sorting.</p>
+        <h1 className="page-heading">Explore products</h1>
+        <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">Find the perfect digital asset with filters and sorting.</p>
       </div>
 
       <form
         onSubmit={applyFilters}
-        className="mb-8 grid gap-3 rounded-xl border bg-muted/20 p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-8 grid gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
       >
-        <div className="lg:col-span-2">
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="search">Search</label>
+        <div className="min-w-0 lg:col-span-2">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="search">Search</label>
           <Input
             id="search"
             name="search"
@@ -139,8 +140,8 @@ function Explore() {
             className="h-10"
           />
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="category">Category</label>
+        <div className="min-w-0">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="category">Category</label>
           <select
             id="category"
             name="category"
@@ -154,8 +155,8 @@ function Explore() {
             ))}
           </select>
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="sort">Sort by</label>
+        <div className="min-w-0">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="sort">Sort by</label>
           <select
             id="sort"
             name="sort"
@@ -170,8 +171,8 @@ function Explore() {
             <option value="rating">Highest rated</option>
           </select>
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="minPrice">Min price</label>
+        <div className="min-w-0">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="minPrice">Min price</label>
           <Input
             id="minPrice"
             name="minPrice"
@@ -183,8 +184,8 @@ function Explore() {
             className="h-10"
           />
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="maxPrice">Max price</label>
+        <div className="min-w-0">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="maxPrice">Max price</label>
           <Input
             id="maxPrice"
             name="maxPrice"
@@ -196,8 +197,8 @@ function Explore() {
             className="h-10"
           />
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="rating">Rating</label>
+        <div className="min-w-0">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="rating">Rating</label>
           <select
             id="rating"
             name="rating"
@@ -211,8 +212,8 @@ function Explore() {
             ))}
           </select>
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="fileType">File type</label>
+        <div className="min-w-0">
+          <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="fileType">File type</label>
           <Input
             id="fileType"
             name="fileType"
@@ -223,7 +224,7 @@ function Explore() {
           />
         </div>
         <div className="flex items-end gap-2">
-          <Button type="submit" className="h-10 flex-1" disabled={loading}>
+          <Button type="submit" className="h-10 w-full flex-1" disabled={loading}>
             {loading ? (
               <>
                 <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
@@ -243,17 +244,17 @@ function Explore() {
           {[1, 2, 3, 4, 5, 6].map((n) => <ProductCardSkeleton key={n} />)}
         </div>
       ) : result?.error ? (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-10 text-center text-destructive" role="alert">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center text-sm leading-6 text-destructive" role="alert">
           {result.error}
         </div>
       ) : !data?.products.length ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed p-14 text-center">
-          <SearchX className="mb-3 size-10 text-muted-foreground" />
-          <h2 className="text-lg font-semibold">No products found</h2>
-          <p className="mt-2 max-w-md text-sm text-muted-foreground">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/60 px-4 py-14 text-center">
+          <SearchX className="mb-4 size-10 text-muted-foreground" aria-hidden="true" />
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">No products found</h2>
+          <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
             Try a different keyword or remove some filters to see more results.
           </p>
-          <Button variant="outline" className="mt-5" onClick={() => router.push("/explore")}>
+          <Button variant="outline" className="mt-6" onClick={() => router.push("/explore")}>
             Clear all filters
           </Button>
         </div>
@@ -264,7 +265,7 @@ function Explore() {
             {data.products.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
           <Pagination
-            className="mt-8"
+            className="mt-10"
             currentPage={data.pagination.page}
             totalPages={data.pagination.totalPages}
             onPageChange={changePage}
@@ -278,7 +279,7 @@ function Explore() {
 
 export default function ExplorePage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3, 4, 5, 6].map((n) => <ProductCardSkeleton key={n} />)}</div></div>}>
+    <Suspense fallback={<div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8"><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3, 4, 5, 6].map((n) => <ProductCardSkeleton key={n} />)}</div></div>}>
       <Explore />
     </Suspense>
   );

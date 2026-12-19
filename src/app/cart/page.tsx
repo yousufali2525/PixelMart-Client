@@ -143,7 +143,7 @@ export default function CartPage() {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-16 text-sm text-muted-foreground sm:px-6 lg:px-8">
         Loading your cart...
       </div>
     );
@@ -151,9 +151,9 @@ export default function CartPage() {
 
   if (role !== "buyer") {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold">Buyer account required</h1>
-        <p className="mt-3 text-muted-foreground">
+      <div className="mx-auto w-full max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
+        <h1 className="page-heading">Buyer account required</h1>
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
           Only buyer accounts can purchase products.
         </p>
       </div>
@@ -161,11 +161,11 @@ export default function CartPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Your Cart</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <h1 className="page-heading">Your Cart</h1>
+          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
             {items.length} product(s) in your shopping cart
           </p>
         </div>
@@ -176,9 +176,9 @@ export default function CartPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-10 rounded-2xl border p-10 text-center">
-          <h2 className="text-xl font-semibold">Your cart is empty</h2>
-          <p className="mt-2 text-muted-foreground">
+        <div className="mt-10 rounded-2xl border border-dashed border-border bg-card p-8 text-center shadow-sm sm:p-12">
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">Your cart is empty</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
             Explore our marketplace and discover digital products.
           </p>
           <Button className="mt-6" onClick={() => router.push("/explore")}>
@@ -186,14 +186,14 @@ export default function CartPage() {
           </Button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 md:grid-cols-[1fr_320px]">
-          <section className="space-y-4">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="min-w-0 space-y-4">
             {items.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-wrap items-center gap-4 rounded-xl border p-4"
+                className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
               >
-                <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted sm:size-24">
                   <SafeImage
                     src={item.thumbnail}
                     alt={item.name}
@@ -202,11 +202,11 @@ export default function CartPage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-semibold">{item.name}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <h2 className="break-words font-heading font-semibold text-foreground">{item.name}</h2>
+                  <p className="mt-1 truncate text-sm text-muted-foreground">
                     {item.sellerName}
                   </p>
-                  <p className="mt-2 font-bold">
+                  <p className="mt-2 font-bold text-foreground">
                     ${(item.discountPrice ?? item.price).toFixed(2)}
                   </p>
                 </div>
@@ -214,6 +214,7 @@ export default function CartPage() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="h-10"
                   disabled={paying || Boolean(appliedCoupon)}
                   onClick={() => remove(item.id)}
                 >
@@ -223,11 +224,11 @@ export default function CartPage() {
             ))}
           </section>
 
-          <aside className="h-fit space-y-4 rounded-xl border p-5">
-            <h2 className="text-lg font-bold">Order Summary</h2>
+          <aside className="h-fit min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+            <h2 className="font-heading text-lg font-bold text-foreground">Order Summary</h2>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="coupon">
+              <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor="coupon">
                 Coupon code
               </label>
               <Input
@@ -238,27 +239,27 @@ export default function CartPage() {
                 autoComplete="off"
                 disabled={Boolean(appliedCoupon)}
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs leading-5 text-muted-foreground">
                 The coupon is validated by the server when you proceed to payment.
               </p>
               {couponError && (
-                <p className="text-sm text-destructive" role="alert">
+                <p className="break-words text-sm font-medium text-destructive" role="alert">
                   {couponError}
                 </p>
               )}
               {appliedCoupon && (
-                <p className="text-sm text-green-600" role="status">
+                <p className="break-words text-sm text-green-600" role="status">
                   Coupon {appliedCoupon.code} applied successfully.
                 </p>
               )}
             </div>
 
-            <div className="flex justify-between text-sm">
+            <div className="flex justify-between gap-4 text-sm">
               <span>Subtotal</span>
               <span>${subtotal.toFixed(2)}</span>
             </div>
 
-            <div className="flex justify-between text-sm">
+            <div className="flex justify-between gap-4 text-sm">
               <span>Discount</span>
               <span className="text-green-600">
                 -${discount.toFixed(2)}
@@ -266,29 +267,29 @@ export default function CartPage() {
             </div>
 
             {appliedCoupon && (
-              <div className="flex justify-between text-sm">
-                <span>Coupon ({appliedCoupon.code})</span>
-                <span className="text-green-600">
+              <div className="flex justify-between gap-4 text-sm">
+                <span className="min-w-0 break-words">Coupon ({appliedCoupon.code})</span>
+                <span className="shrink-0 text-green-600">
                   -${couponDiscount.toFixed(2)}
                 </span>
               </div>
             )}
 
-            <div className="flex justify-between border-t pt-4 font-bold">
+            <div className="flex justify-between gap-4 border-t border-border pt-4 text-base font-bold">
               <span>Total</span>
               <span>${finalTotal.toFixed(2)}</span>
             </div>
 
             {appliedCoupon && paymentUrl ? (
               <Button
-                className="w-full"
+                className="h-11 w-full"
                 onClick={() => window.location.assign(paymentUrl)}
               >
                 Continue to Payment
               </Button>
             ) : (
               <Button
-                className="w-full"
+                className="h-11 w-full"
                 onClick={pay}
                 disabled={paying || isBlocked}
               >

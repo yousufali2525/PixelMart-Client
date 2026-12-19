@@ -5,9 +5,10 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { AlertCircle, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { SafeImage } from "@/components/shared/SafeImage";
 import { api, endpoints } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 type Recommendation = {
   id: string;
@@ -60,11 +61,11 @@ export default function RecommendationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12">
+    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">Smart Shopping</p>
-        <h1 className="mt-3 font-heading text-3xl font-bold md:text-5xl">AI Product Recommendations</h1>
-        <p className="mt-3 text-muted-foreground">
+        <h1 className="page-heading mt-3 text-balance">AI Product Recommendations</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
           Describe what you need and let our AI find matching digital products from the marketplace.
         </p>
       </div>
@@ -78,20 +79,20 @@ export default function RecommendationsPage() {
           required
           aria-label="Describe what you need"
           placeholder="Example: modern portfolio website template"
-          className="min-w-0 flex-1 rounded-xl border bg-background p-4 text-sm"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
         />
-        <Button type="submit" size="lg" disabled={loading} className="shrink-0">
+        <Button type="submit" size="lg" disabled={loading} className="h-11 w-full shrink-0 sm:w-auto">
           {loading ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
           {loading ? "Finding..." : "Recommend"}
         </Button>
       </form>
 
       {error && (
-        <div className="mx-auto mt-6 flex max-w-3xl items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
-          <AlertCircle className="size-5 shrink-0" />
-          <div>
+        <div className="mx-auto mt-6 flex max-w-3xl items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
+          <AlertCircle className="mt-0.5 size-5 shrink-0" />
+          <div className="min-w-0">
             <p className="font-medium">We could not complete your request</p>
-            <p className="mt-1">{error}</p>
+            <p className="mt-1 break-words">{error}</p>
           </div>
         </div>
       )}
@@ -104,9 +105,9 @@ export default function RecommendationsPage() {
       )}
 
       {summary && !loading && (
-        <div className="mx-auto mt-8 max-w-3xl rounded-xl border bg-muted/20 p-5">
-          <h2 className="font-semibold">AI Summary</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">{summary}</p>
+        <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-border bg-muted/20 p-5 sm:p-6">
+          <h2 className="font-heading text-lg font-semibold text-foreground">AI Summary</h2>
+          <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">{summary}</p>
         </div>
       )}
 
@@ -116,20 +117,20 @@ export default function RecommendationsPage() {
             <motion.article
               key={product.id}
               whileHover={{ y: -4 }}
-              className="flex h-full flex-col overflow-hidden rounded-xl border bg-card"
+              className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-lg"
             >
               <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
-                <SafeImage src={product.thumbnail} alt={product.name} className="h-full w-full object-cover" />
+                <SafeImage src={product.thumbnail} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
               </div>
               <div className="flex flex-1 flex-col p-5">
-                {product.categoryName && <p className="text-xs font-medium text-primary">{product.categoryName}</p>}
-                <h2 className="mt-2 text-lg font-bold">{product.name}</h2>
-                <p className="mt-2 flex-1 text-sm text-muted-foreground">{product.reason ?? "Recommended for you"}</p>
-                <p className="mt-3 font-bold">${(product.discountPrice ?? product.price).toFixed(2)}</p>
+                {product.categoryName && <p className="truncate text-xs font-medium text-primary">{product.categoryName}</p>}
+                <h2 className="mt-2 line-clamp-2 font-heading text-lg font-semibold leading-snug text-foreground">{product.name}</h2>
+                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-muted-foreground">{product.reason ?? "Recommended for you"}</p>
+                <p className="mt-3 text-lg font-bold tracking-tight text-foreground">${(product.discountPrice ?? product.price).toFixed(2)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">Rating: {(product.rating ?? 0).toFixed(1)}/5</p>
                 <Link
                   href={`/products/${product.id}`}
-                  className="mt-4 inline-flex justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
+                  className={cn(buttonVariants(), "mt-5 w-full")}
                 >
                   View Product
                 </Link>
@@ -140,7 +141,7 @@ export default function RecommendationsPage() {
       )}
 
       {!loading && searched && items.length === 0 && !error && (
-        <div className="mx-auto mt-10 max-w-3xl rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm leading-6 text-muted-foreground sm:p-10">
           {summary || "No matching products found. Try describing your needs differently."}
         </div>
       )}

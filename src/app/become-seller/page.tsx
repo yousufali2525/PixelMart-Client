@@ -78,7 +78,7 @@ export default function BecomeSellerPage() {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16">
+      <div className="mx-auto flex max-w-2xl items-center justify-center px-4 py-16 text-sm text-muted-foreground">
         Loading...
       </div>
     );
@@ -86,7 +86,7 @@ export default function BecomeSellerPage() {
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-gradient-to-b from-background via-background to-surface px-4 py-10 sm:px-6 sm:py-16">
-      <Card className="w-full max-w-[640px] gap-5 px-2 py-6 shadow-sm">
+      <Card className="w-full max-w-[640px] gap-5 rounded-2xl py-6 sm:px-1">
         <CardHeader>
           <CardTitle className="font-heading text-2xl font-bold sm:text-3xl">
             Become a seller
@@ -104,38 +104,38 @@ export default function BecomeSellerPage() {
               <div className="h-10 w-40 animate-pulse rounded-lg bg-muted/40" />
             </div>
           ) : role === "seller" || app?.status === "approved" ? (
-            <div className="rounded-xl border p-5">
+            <div className="rounded-xl border border-border bg-muted/20 p-5">
               <Badge>Approved</Badge>
-              <p className="mt-3 font-semibold">
+              <p className="mt-3 font-semibold text-foreground">
                 You are a seller!
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 You can now manage your store and upload digital products.
               </p>
-              <Button className="mt-4" onClick={() => router.push("/dashboard/seller")}>
+              <Button className="mt-4 w-full sm:w-auto" onClick={() => router.push("/dashboard/seller")}>
                 Go to Seller Dashboard
               </Button>
             </div>
           ) : app?.status === "pending" ? (
-            <div className="rounded-xl border p-5">
+            <div className="rounded-xl border border-border bg-muted/20 p-5">
               <Badge>Pending</Badge>
-              <p className="mt-3 font-semibold">{app.storeName}</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="mt-3 break-words font-semibold text-foreground">{app.storeName}</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Your application is under review.
               </p>
             </div>
           ) : (
             <>
               {app?.status === "rejected" && (
-                <div className="mb-6 rounded-xl border border-destructive p-4">
+                <div className="mb-6 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
                   <Badge variant="destructive">Rejected</Badge>
-                  <p className="mt-2 text-sm">
+                  <p className="mt-2 break-words text-sm leading-6 text-foreground">
                     {app.rejectionReason || "You can apply again."}
                   </p>
                 </div>
               )}
 
-              <form onSubmit={submit} className="space-y-4">
+              <form onSubmit={submit} className="space-y-5">
                 <div className="space-y-2">
                   <Label htmlFor="storeName">
                     Store name
@@ -224,7 +224,7 @@ export default function BecomeSellerPage() {
                   />
                 </div>
 
-                <Button type="submit" className="h-10 w-full" disabled={busy}>
+                <Button type="submit" className="h-11 w-full" disabled={busy}>
                   {busy && (
                     <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
                   )}

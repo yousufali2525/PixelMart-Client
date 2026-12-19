@@ -58,12 +58,12 @@ function Success() {
   }, [sessionId, clear]);
 
   return (
-    <main className="mx-auto flex min-h-[65vh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
+    <main className="mx-auto flex min-h-[65vh] w-full max-w-lg flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-24">
       {state === "checking" && (
         <>
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <h1 className="mt-5 text-2xl font-bold">Verifying Payment</h1>
-          <p className="mt-2 text-muted-foreground">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" aria-hidden="true" />
+          <h1 className="page-heading mt-5">Verifying Payment</h1>
+          <p className="mt-3 text-base leading-7 text-muted-foreground">
             Please wait while we verify your transaction.
           </p>
         </>
@@ -71,20 +71,22 @@ function Success() {
 
       {state === "ok" && (
         <>
-          <CheckCircle2 className="h-16 w-16 text-green-600" />
-          <h1 className="mt-5 text-3xl font-bold">Payment Successful!</h1>
-          <p className="mt-3 text-muted-foreground">
+          <div className="flex size-20 items-center justify-center rounded-2xl bg-green-500/10 text-green-600">
+            <CheckCircle2 className="h-10 w-10" aria-hidden="true" />
+          </div>
+          <h1 className="page-heading mt-5">Payment Successful!</h1>
+          <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">
             Your payment has been verified. Your purchased products are ready.
           </p>
           <Link
             href="/dashboard/buyer/purchases"
-            className={`${buttonVariants()} mt-7`}
+            className={`${buttonVariants()} mt-7 w-full sm:w-auto`}
           >
             View My Purchases
           </Link>
           <Link
             href="/dashboard/buyer/downloads"
-            className={`${buttonVariants({ variant: "outline" })} mt-3`}
+            className={`${buttonVariants({ variant: "outline" })} mt-3 w-full sm:w-auto`}
           >
             My Downloads
           </Link>
@@ -93,15 +95,17 @@ function Success() {
 
       {state === "pending" && (
         <>
-          <Loader2 className="h-12 w-12 text-amber-500" />
-          <h1 className="mt-5 text-2xl font-bold">Payment Processing</h1>
-          <p className="mt-3 text-muted-foreground">
+          <div className="flex size-20 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
+            <Loader2 className="h-10 w-10 animate-spin" aria-hidden="true" />
+          </div>
+          <h1 className="page-heading mt-5">Payment Processing</h1>
+          <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">
             Your payment is not confirmed yet. Please refresh your purchases
             page shortly. Your cart has not been cleared.
           </p>
           <Link
             href="/dashboard/buyer/purchases"
-            className={`${buttonVariants()} mt-7`}
+            className={`${buttonVariants()} mt-7 w-full sm:w-auto`}
           >
             View Purchases
           </Link>
@@ -110,23 +114,25 @@ function Success() {
 
       {state === "error" && (
         <>
-          <AlertCircle className="h-16 w-16 text-destructive" />
-          <h1 className="mt-5 text-3xl font-bold">
+          <div className="flex size-20 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+            <AlertCircle className="h-10 w-10" aria-hidden="true" />
+          </div>
+          <h1 className="page-heading mt-5">
             Payment Verification Failed
           </h1>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">
             We could not confirm your payment. If money was deducted, contact
             support with your transaction details.
           </p>
           <Link
             href="/contact"
-            className={`${buttonVariants({ variant: "outline" })} mt-7`}
+            className={`${buttonVariants({ variant: "outline" })} mt-7 w-full sm:w-auto`}
           >
             Contact Support
           </Link>
           <Link
             href="/cart"
-            className={`${buttonVariants()} mt-3`}
+            className={`${buttonVariants()} mt-3 w-full sm:w-auto`}
           >
             Return to Cart
           </Link>
@@ -140,7 +146,7 @@ export default function PaymentSuccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-20 text-center">Loading payment verification...</div>
+        <div className="mx-auto flex min-h-[50vh] w-full max-w-lg items-center justify-center px-4 py-20 text-center text-sm text-muted-foreground">Loading payment verification...</div>
       }
     >
       <Success />
