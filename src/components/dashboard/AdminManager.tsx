@@ -335,18 +335,20 @@ export default function AdminManager({ type }: Props) {
                     </>}
 
                     {type === "users" && <>
-                      <button disabled={rowBusy || isSelf || itemRole === "buyer"} onClick={() => void action(id, "buyer")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
-                        {isActionBusy("buyer") && spinner}
-                        {isActionBusy("buyer") ? "Saving..." : "Buyer"}
-                      </button>
-                      <button disabled={rowBusy || isSelf || itemRole === "seller"} onClick={() => void action(id, "seller")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
-                        {isActionBusy("seller") && spinner}
-                        {isActionBusy("seller") ? "Saving..." : "Seller"}
-                      </button>
-                      <button disabled={rowBusy || isSelf || itemStatus === "blocked"} onClick={() => void action(id, "block")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
-                        {isActionBusy("block") && spinner}
-                        {isActionBusy("block") ? "Blocking..." : "Block"}
-                      </button>
+                      {!isSelf && <>
+                        <button disabled={rowBusy || itemRole === "buyer"} onClick={() => void action(id, "buyer")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                          {isActionBusy("buyer") && spinner}
+                          {isActionBusy("buyer") ? "Saving..." : "Buyer"}
+                        </button>
+                        <button disabled={rowBusy || itemRole === "seller"} onClick={() => void action(id, "seller")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                          {isActionBusy("seller") && spinner}
+                          {isActionBusy("seller") ? "Saving..." : "Seller"}
+                        </button>
+                        <button disabled={rowBusy || itemStatus === "blocked"} onClick={() => void action(id, "block")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
+                          {isActionBusy("block") && spinner}
+                          {isActionBusy("block") ? "Blocking..." : "Block"}
+                        </button>
+                      </>}
                       <button disabled={rowBusy || itemStatus !== "blocked"} onClick={() => void action(id, "unblock")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
                         {isActionBusy("unblock") && spinner}
                         {isActionBusy("unblock") ? "Unblocking..." : "Unblock"}
