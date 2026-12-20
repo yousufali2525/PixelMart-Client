@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, endpoints } from "@/lib/api";
+import { useAuthContext } from "@/components/providers/AuthProvider";
 import { pageRange, readPagination, type PaginationMeta } from "@/lib/pagination";
 import { Pagination } from "@/components/shared/Pagination";
 import { Avatar } from "@/components/shared/Avatar";
@@ -52,6 +53,7 @@ export default function AdminManager({ type }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const { user } = useAuthContext();
   const query = params.toString();
   const paged = type === "users" || type === "orders";
   const [items, setItems] = useState<Row[]>([]);
@@ -262,6 +264,7 @@ export default function AdminManager({ type }: Props) {
                 : "USD";
             const itemStatus = String(item.status ?? "").toLowerCase();
             const itemRole = String(item.role ?? "").toLowerCase();
+            const isSelf = type === "users" && Boolean(user?.id) && id === user?.id;
             const rowBusy = busyActions.some((key) => key.startsWith(`${id}:`));
             const productModerationFinal = ["approved", "rejected", "archived"].includes(itemStatus);
             const isActionBusy = (actionName: string) => busyActions.includes(`${id}:${actionName}`);
@@ -332,15 +335,15 @@ export default function AdminManager({ type }: Props) {
                     </>}
 
                     {type === "users" && <>
-                      <button disabled={rowBusy || itemRole === "buyer"} onClick={() => void action(id, "buyer")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                      <button disabled={rowBusy || isSelf || itemRole === "buyer"} onClick={() => void action(id, "buyer")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
                         {isActionBusy("buyer") && spinner}
                         {isActionBusy("buyer") ? "Saving..." : "Buyer"}
                       </button>
-                      <button disabled={rowBusy || itemRole === "seller"} onClick={() => void action(id, "seller")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                      <button disabled={rowBusy || isSelf || itemRole === "seller"} onClick={() => void action(id, "seller")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
                         {isActionBusy("seller") && spinner}
                         {isActionBusy("seller") ? "Saving..." : "Seller"}
                       </button>
-                      <button disabled={rowBusy || itemStatus === "blocked"} onClick={() => void action(id, "block")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
+                      <button disabled={rowBusy || isSelf || itemStatus === "blocked"} onClick={() => void action(id, "block")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
                         {isActionBusy("block") && spinner}
                         {isActionBusy("block") ? "Blocking..." : "Block"}
                       </button>

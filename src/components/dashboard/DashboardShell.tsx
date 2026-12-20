@@ -55,6 +55,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const currentRole = role as Role;
   const profilePage = pathname === "/dashboard/profile";
   const validRole = ["buyer", "seller", "admin"].includes(currentRole);
+  const section = pathname.split("/")[2];
+  const wrongSection = !profilePage && Boolean(section) && section !== currentRole;
 
   useEffect(() => {
     if (isLoading) return;
@@ -74,11 +76,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       return;
     }
 
-    const section = pathname.split("/")[2];
-    if (!profilePage && section && section !== currentRole) {
+    if (wrongSection) {
       router.replace(`/dashboard/${currentRole}`);
     }
-  }, [isLoading, isAuthenticated, isBlocked, validRole, profilePage, pathname, currentRole, router]);
+  }, [isLoading, isAuthenticated, isBlocked, validRole, wrongSection, currentRole, router]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -104,7 +105,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     }
   }
 
-  if (isLoading || !isAuthenticated || isBlocked || !validRole) {
+  if (isLoading || !isAuthenticated || isBlocked || !validRole || wrongSection) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center p-16 text-center text-sm text-muted-foreground">
         Loading dashboard...
