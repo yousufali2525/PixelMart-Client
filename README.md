@@ -7,6 +7,9 @@ The platform provides secure authentication, role-based dashboards, Stripe payme
 ## Live Link
 
 - **Live Website:** https://pixel-mart-client.vercel.app
+- **Backend API:** https://pixelmart-server.onrender.com
+- **Client Repository:** https://github.com/yousufali2525/PixelMart-Client
+- **Server Repository:** https://github.com/yousufali2525/PixelMart-Server
 
 ## Project Purpose
 
@@ -27,6 +30,7 @@ New users are assigned the Buyer role by default.
 ## Key Features
 
 ### Authentication & Authorization
+
 - Email and password authentication using Better Auth.
 - Google authentication.
 - MongoDB authentication adapter.
@@ -35,6 +39,7 @@ New users are assigned the Buyer role by default.
 - Account status management (Active and Blocked).
 
 ### Buyer Features
+
 - Browse and search digital products.
 - Filter products by category, price, rating, and file type.
 - Sort products and navigate paginated results.
@@ -48,6 +53,7 @@ New users are assigned the Buyer role by default.
 - Manage personal profiles.
 
 ### Seller Features
+
 - Apply to become a seller.
 - Admin approval and rejection of seller applications.
 - Seller dashboard with dynamic statistics.
@@ -60,6 +66,7 @@ New users are assigned the Buyer role by default.
 - Monthly sales and earnings statistics.
 
 ### Admin Features
+
 - Dashboard with marketplace statistics.
 - Manage users, roles, and account status (block and unblock).
 - Manage seller applications.
@@ -69,29 +76,26 @@ New users are assigned the Buyer role by default.
 - Moderate customer reviews.
 
 ### AI-Powered Recommendations
+
 - AI-powered product recommendations based on user queries and marketplace products.
 - Google Gemini API integration through the Express backend.
 - Loading indicators and graceful error handling.
 
 ### Payment & Security
+
 - Stripe payment integration.
 - Server-side payment processing and verification.
 - Payment success, failed, and cancelled pages.
-- Digital product files stored privately; only buyers who paid can download.
+- Private digital product file storage using MongoDB GridFS on the backend.
+- Only eligible buyers with paid orders can download purchased files.
 - Server-side role and ownership verification.
 - Sensitive credentials stored in environment variables.
 
-### Optional Features
-- **Wishlist:** save and remove products.
-- **Product Comparison:** compare up to three products.
-- **Coupon System:** discount codes validated on the backend during checkout.
-
-### Challenges Implemented
-- **Server-side search, filtering, and sorting:** search by name, description, and tags; filter by category, price range, rating, and file type; sort by price, recent, and best selling.
-- **Pagination:** total count, current page, total pages, and page size returned by the backend, working together with search, filters, and sorting.
-- **MongoDB aggregation and indexes:** dashboard statistics are calculated with aggregation pipelines and frequently queried fields are indexed.
-
 ### Additional Features
+
+- **Wishlist:** Save and remove products.
+- **Product Comparison:** Compare up to three products.
+- **Coupon System:** Discount codes validated by the backend during checkout.
 - Responsive user interface.
 - Featured, trending, and recently added products.
 - Featured creators.
@@ -100,18 +104,50 @@ New users are assigned the Buyer role by default.
 - Privacy Policy and Terms & Conditions pages.
 - Loading, error, and empty states.
 
-## Technologies & Packages Used
+### Assignment Requirements
 
-### Frontend Technologies
+- Server-side search, filtering, and sorting.
+- Search by product name, description, and tags.
+- Filter by category, price range, rating, and file type.
+- Pagination with total count, current page, total pages, and page size.
+- MongoDB aggregation pipelines for dashboard statistics.
+- MongoDB indexes for frequently queried fields.
+- Protected dashboards with role-based access control.
+
+## Technology Stack
+
+### Frontend
+
 - Next.js 16
 - React 19
 - TypeScript
 - Tailwind CSS 4
 - Better Auth
+- Axios
+- Zustand
+- React Hook Form
+- Zod
+- Recharts
+- Lucide React
+- Motion
 
-### Frontend NPM Packages
+### Backend Integration
 
-**Dependencies:**
+- Node.js
+- Express.js 5
+- TypeScript
+- MongoDB
+- MongoDB GridFS
+- Mongoose
+- Better Auth
+- JWT
+- Stripe
+- Google Gemini API
+
+## NPM Packages
+
+### Frontend Dependencies
+
 - `@base-ui/react`
 - `@hookform/resolvers`
 - `axios`
@@ -135,7 +171,8 @@ New users are assigned the Buyer role by default.
 - `zod`
 - `zustand`
 
-**Development Dependencies:**
+### Frontend Development Dependencies
+
 - `@tailwindcss/turbopack`
 - `@types/node`
 - `@types/react`
@@ -145,42 +182,48 @@ New users are assigned the Buyer role by default.
 - `tailwindcss`
 - `typescript`
 
-### Backend Technologies
-- Node.js
-- Express.js 5
-- TypeScript
-- MongoDB
-- Better Auth
-- Stripe
-- Supabase Storage (private product files)
+## Project Structure
 
-### Backend NPM Packages
+```text
+client/
+├── src/
+│   ├── app/
+│   │   ├── about/
+│   │   ├── become-seller/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── compare/
+│   │   ├── contact/
+│   │   ├── dashboard/
+│   │   ├── explore/
+│   │   ├── login/
+│   │   ├── payment/
+│   │   ├── privacy/
+│   │   ├── products/
+│   │   ├── recommendations/
+│   │   ├── register/
+│   │   ├── sellers/
+│   │   ├── terms/
+│   │   ├── unauthorized/
+│   │   └── wishlist/
+│   ├── components/
+│   ├── config/
+│   ├── constants/
+│   ├── hooks/
+│   ├── lib/
+│   ├── providers/
+│   ├── services/
+│   ├── store/
+│   └── types/
+├── public/
+├── package.json
+├── package-lock.json
+├── next.config.ts
+├── tsconfig.json
+└── README.md
+```
 
-**Dependencies:**
-- `@supabase/supabase-js`
-- `bcryptjs`
-- `better-auth`
-- `cookie-parser`
-- `cors`
-- `dotenv`
-- `express`
-- `jsonwebtoken`
-- `mongodb`
-- `mongoose`
-- `multer`
-- `stripe`
-- `zod`
-
-**Development Dependencies:**
-- `@types/bcryptjs`
-- `@types/cookie-parser`
-- `@types/cors`
-- `@types/express`
-- `@types/jsonwebtoken`
-- `@types/multer`
-- `@types/node`
-- `tsx`
-- `typescript`
+The frontend follows a modular structure. The `app` directory contains application pages and routes, while shared components, configuration, hooks, services, providers, state management, and TypeScript types are organized separately.
 
 ## Installation & Setup
 
@@ -188,11 +231,11 @@ New users are assigned the Buyer role by default.
 
 - Node.js
 - npm
+- Git
 - MongoDB Atlas account
 - Stripe account
-- Supabase project (private storage bucket)
-- Google Gemini API key
 - Google OAuth credentials
+- Google Gemini API key
 
 ### 1. Clone the Repositories
 
@@ -208,119 +251,112 @@ cd PixelMart-Client
 npm install
 ```
 
-Create a `.env.local` file in the frontend root directory:
+### 3. Configure Frontend Environment Variables
+
+Create a `.env.local` file in the client root directory.
 
 ```env
+# Backend API
 NEXT_PUBLIC_API_URL=http://localhost:5000
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
 API_PROXY_TARGET=http://localhost:5000
+
+# Frontend Application
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Better Auth
+NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
+
+# Image Upload
 NEXT_PUBLIC_IMGBB_API_KEY=your_imgbb_api_key
-NEXT_PUBLIC_SUPPORT_EMAIL=your_support_email
 ```
 
-Start the frontend development server:
+Replace placeholder values with the appropriate configuration for your local environment.
+
+**Important:**
+
+- Never commit `.env.local` or real API credentials to GitHub.
+- Production environment variables are configured in the Vercel dashboard.
+- Use the correct production URLs for deployment.
+- Do not expose private backend secrets in frontend environment variables.
+
+### 4. Start the Frontend
 
 ```bash
 npm run dev
 ```
 
-Frontend runs at `http://localhost:3000`.
+The frontend runs at:
 
-### 3. Backend Setup
+```text
+http://localhost:3000
+```
+
+### 5. Backend Setup
+
+Clone and enter the backend repository:
 
 ```bash
 cd PixelMart-Server
 npm install
 ```
 
-Create a `.env` file in the backend root directory:
+Configure the backend `.env` file using the Server README instructions.
 
-```env
-PORT=5000
-NODE_ENV=development
-
-CLIENT_URL=http://localhost:3000
-BETTER_AUTH_URL=http://localhost:3000
-
-MONGODB_URI=your_mongodb_connection_string
-DB_NAME=your_database_name
-
-BETTER_AUTH_SECRET=your_better_auth_secret
-
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-
-STRIPE_SECRET_KEY=your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
-
-AI_PROVIDER=gemini
-AI_API_KEY=your_gemini_api_key
-AI_MODEL=gemini-3.5-flash-lite
-
-SUPABASE_URL=your_supabase_project_url
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-SUPABASE_BUCKET=product-files
-
-UPLOAD_DIR=uploads
-MAX_FILE_SIZE=20971520
-```
-
-Replace the placeholder values with your actual credentials. Variable names must match the backend configuration. Never commit real API keys, database credentials, or `.env` files to GitHub.
-
-Start the backend development server:
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-Backend runs at `http://localhost:5000`.
+Backend runs at:
 
-### 4. Seed Categories
-
-```bash
-npm run seed:categories
+```text
+http://localhost:5000
 ```
+
+## Environment Variables
+
+The frontend uses the following environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `API_PROXY_TARGET` | Backend API proxy target |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | Better Auth client URL configuration |
+| `NEXT_PUBLIC_API_URL` | Backend API URL |
+| `NEXT_PUBLIC_APP_URL` | Frontend application URL |
+| `NEXT_PUBLIC_IMGBB_API_KEY` | ImgBB image upload API key |
 
 ## Available Scripts
 
-### Frontend Scripts
-
 | Command | Description |
 |---|---|
-| `npm install` | Install dependencies |
-| `npm run dev` | Start development server |
-| `npm run build` | Build production application |
-| `npm run start` | Start production server |
+| `npm install` | Install project dependencies |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Build the production application |
+| `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
-
-### Backend Scripts
-
-| Command | Description |
-|---|---|
-| `npm install` | Install dependencies |
-| `npm run dev` | Start development server |
-| `npm run build` | Compile TypeScript |
-| `npm start` | Start production server |
-| `npm run seed:categories` | Seed product categories |
 
 ## Deployment
 
-- **Frontend:** Vercel
-- **Backend:** Render
-- **Database:** MongoDB Atlas
-- **File Storage:** Supabase Storage
+| Service | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend API | Render |
+| Database | MongoDB Atlas |
+| Private File Storage | MongoDB GridFS |
+| Payment Gateway | Stripe |
+| AI Recommendations | Google Gemini |
 
-In production, the frontend proxies `/api` requests to the backend through the Vercel domain, so authentication cookies stay on the same domain. Production environment variables are configured through the respective deployment platforms.
+Production environment variables are configured through the respective deployment platforms.
 
 ## Author
 
 **Yousuf Ali**
 
-- [GitHub](https://github.com/yousufali2525)
-- [LinkedIn](https://www.linkedin.com/in/yousufali2525/)
-- [PixelMart Client Repository](https://github.com/yousufali2525/PixelMart-Client)
-- [PixelMart Server Repository](https://github.com/yousufali2525/PixelMart-Server)
+- GitHub: https://github.com/yousufali2525
+- LinkedIn: https://www.linkedin.com/in/yousufali2525/
+- Client Repository: https://github.com/yousufali2525/PixelMart-Client
+- Server Repository: https://github.com/yousufali2525/PixelMart-Server
 
 ---
 
