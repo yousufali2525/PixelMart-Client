@@ -349,10 +349,12 @@ export default function AdminManager({ type }: Props) {
                           {isActionBusy("block") ? "Blocking..." : "Block"}
                         </button>
                       </>}
-                      <button disabled={rowBusy || itemStatus !== "blocked"} onClick={() => void action(id, "unblock")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
-                        {isActionBusy("unblock") && spinner}
-                        {isActionBusy("unblock") ? "Unblocking..." : "Unblock"}
-                      </button>
+                      {!isSelf && (
+                        <button disabled={rowBusy || itemStatus !== "blocked"} onClick={() => void action(id, "unblock")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                          {isActionBusy("unblock") && spinner}
+                          {isActionBusy("unblock") ? "Unblocking..." : "Unblock"}
+                        </button>
+                      )}
                     </>}
 
                     {type === "applications" && !["approved", "rejected"].includes(itemStatus) && <>
