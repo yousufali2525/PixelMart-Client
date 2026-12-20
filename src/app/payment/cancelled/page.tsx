@@ -7,42 +7,67 @@ import { buttonVariants } from "@/components/ui/button";
 import { api, endpoints } from "@/lib/api";
 import type { ApiResponse, Order } from "@/types";
 
+const POLL_INTERVAL_MS = 1500;
+const POLL_TIMEOUT_MS = 18000;
+
 function Cancelled() {
   const orderId = useSearchParams().get("order_id");
   const router = useRouter();
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(Boolean(orderId));
 
   useEffect(() => {
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    if (!orderId) {
+      setChecking(false);
+      return;
+    }
+
+    const id = orderId;
+    const deadline = Date.now() + POLL_TIMEOUT_MS;
 
     async function checkPaymentStatus() {
-      if (!orderId) {
-        if (active) setChecking(false);
-        return;
-      }
+      if (!active) return;
 
       try {
         const response = await api.get<ApiResponse<Order>>(
-          endpoints.orders.detail(orderId)
+          endpoints.orders.detail(id)
         );
 
         if (!active) return;
 
-        if (response.data?.payment?.status === "failed") {
+        const paymentStatus = response.data?.payment?.status;
+
+        if (paymentStatus === "failed") {
           router.replace("/payment/failed");
           return;
         }
+
+        if (paymentStatus === "paid") {
+          router.replace("/payment/success");
+          return;
+        }
       } catch {
-        // Fall back to the cancelled page if the order cannot be checked.
+        // Retry until the polling window ends, then fall back to cancelled.
       }
 
-      if (active) setChecking(false);
+      if (!active) return;
+
+      if (Date.now() < deadline) {
+        timer = setTimeout(() => {
+          void checkPaymentStatus();
+        }, POLL_INTERVAL_MS);
+      } else {
+        setChecking(false);
+      }
     }
 
     void checkPaymentStatus();
 
     return () => {
       active = false;
+      if (timer) clearTimeout(timer);
     };
   }, [orderId, router]);
 
