@@ -2,29 +2,23 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { api, endpoints } from "@/lib/api";
 import type { ApiResponse, Order } from "@/types";
 
-const POLL_INTERVAL_MS = 1500;
+const POLL_INTERVAL_MS = 1000;
 const POLL_TIMEOUT_MS = 18000;
 
 function Cancelled() {
   const orderId = useSearchParams().get("order_id");
   const router = useRouter();
-  const [checking, setChecking] = useState(Boolean(orderId));
 
   useEffect(() => {
+    if (!orderId) return;
+
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-
-    if (!orderId) {
-      setChecking(false);
-      return;
-    }
-
-    const id = orderId;
     const deadline = Date.now() + POLL_TIMEOUT_MS;
 
     async function checkPaymentStatus() {
@@ -32,7 +26,7 @@ function Cancelled() {
 
       try {
         const response = await api.get<ApiResponse<Order>>(
-          endpoints.orders.detail(id)
+          endpoints.orders.detail(orderId!)
         );
 
         if (!active) return;
@@ -49,17 +43,13 @@ function Cancelled() {
           return;
         }
       } catch {
-        // Retry until the polling window ends, then fall back to cancelled.
+        // Keep the Cancelled page visible and retry in the background.
       }
 
-      if (!active) return;
-
-      if (Date.now() < deadline) {
+      if (active && Date.now() < deadline) {
         timer = setTimeout(() => {
           void checkPaymentStatus();
         }, POLL_INTERVAL_MS);
-      } else {
-        setChecking(false);
       }
     }
 
@@ -74,18 +64,18 @@ function Cancelled() {
   return (
     <main className="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-20">
       <div className="mx-auto w-full max-w-lg">
-        {checking ? (
-          <>
-            <h1 className="page-heading">Checking payment status</h1>
-            <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">Please wait...</p>
-          </>
-        ) : (
-          <>
-            <h1 className="page-heading">Payment cancelled</h1>
-            <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">Your cart is still saved.</p>
-            <Link href="/cart" className={`${buttonVariants()} mt-7 min-w-40`}>Back to cart</Link>
-          </>
-        )}
+        <h1 className="page-heading">Payment cancelled</h1>
+
+        <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">
+          Your cart is still saved.
+        </p>
+
+        <Link
+          href="/cart"
+          className={`${buttonVariants()} mt-7 min-w-40`}
+        >
+          Back to cart
+        </Link>
       </div>
     </main>
   );
@@ -97,8 +87,10 @@ export default function PaymentCancelledPage() {
       fallback={
         <main className="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-20">
           <div className="mx-auto w-full max-w-lg">
-            <h1 className="page-heading">Checking payment status</h1>
-            <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">Please wait...</p>
+            <h1 className="page-heading">Payment cancelled</h1>
+            <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">
+              Your cart is still saved.
+            </p>
           </div>
         </main>
       }
