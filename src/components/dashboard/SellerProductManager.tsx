@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -419,14 +419,14 @@ export default function SellerProductManager() {
                 <Table>
                   <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-muted-foreground">
                     <TableRow>
-                      <TableHead className="px-3">Product Name</TableHead>
-                      <TableHead className="px-3">Category</TableHead>
-                      <TableHead className="px-3">Price</TableHead>
-                      <TableHead className="px-3">Sales</TableHead>
-                      <TableHead className="hidden px-3 2xl:table-cell">Rating</TableHead>
-                      <TableHead className="px-3">Status</TableHead>
-                      <TableHead className="hidden px-3 2xl:table-cell">Created Date</TableHead>
-                      <TableHead className="px-3 text-right">Actions</TableHead>
+                      <TableHead className="px-4">Product Name</TableHead>
+                      <TableHead className="px-4">Category</TableHead>
+                      <TableHead className="px-4">Price</TableHead>
+                      <TableHead className="px-4">Sales</TableHead>
+                      <TableHead className="px-4">Rating</TableHead>
+                      <TableHead className="px-4">Status</TableHead>
+                      <TableHead className="px-4">Created Date</TableHead>
+                      <TableHead className="px-4 text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -451,7 +451,7 @@ export default function SellerProductManager() {
 
                       return (
                         <TableRow key={rowKey} className="hover:bg-muted/30">
-                          <TableCell className="max-w-56 px-3 py-2">
+                          <TableCell className="max-w-72 px-4 py-3">
                             <div className="flex items-center gap-3">
                               <div className="size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                                 <SafeImage
@@ -470,10 +470,10 @@ export default function SellerProductManager() {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="px-3 py-2 text-muted-foreground">
+                          <TableCell className="px-4 py-3 text-muted-foreground">
                             {product.categoryName?.trim() || "Uncategorized"}
                           </TableCell>
-                          <TableCell className="px-3 py-2">
+                          <TableCell className="px-4 py-3">
                             {hasDiscount ? (
                               <div className="flex flex-col">
                                 <span className="font-semibold text-foreground">
@@ -489,10 +489,10 @@ export default function SellerProductManager() {
                               </span>
                             )}
                           </TableCell>
-                          <TableCell className="px-3 py-2 text-muted-foreground">
+                          <TableCell className="px-4 py-3 text-muted-foreground">
                             {sales}
                           </TableCell>
-                          <TableCell className="hidden px-3 py-2 2xl:table-cell">
+                          <TableCell className="px-4 py-3">
                             {reviewCount > 0 ? (
                               <span className="inline-flex items-center gap-1">
                                 <Star
@@ -510,7 +510,7 @@ export default function SellerProductManager() {
                               <span className="text-xs text-muted-foreground">No ratings</span>
                             )}
                           </TableCell>
-                          <TableCell className="max-w-56 px-3 py-2 whitespace-normal">
+                          <TableCell className="max-w-56 px-4 py-3 whitespace-normal">
                             <SellerStatusBadge status={status} />
                             {status === "rejected" && product.rejectionReason ? (
                               <p
@@ -521,15 +521,15 @@ export default function SellerProductManager() {
                               </p>
                             ) : null}
                           </TableCell>
-                          <TableCell className="hidden px-3 py-2 text-muted-foreground 2xl:table-cell">
+                          <TableCell className="px-4 py-3 text-muted-foreground">
                             {formatDate(product.createdAt)}
                           </TableCell>
-                          <TableCell className="px-3 py-2 text-right">
-                            <div className="flex flex-nowrap items-center justify-end gap-1">
+                          <TableCell className="px-4 py-3 text-right">
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 px-2 text-xs"
+                                className="h-10"
                                 onClick={() => openDetails(product)}
                                 disabled={!id}
                                 aria-label={`View details for ${name}`}
@@ -541,7 +541,7 @@ export default function SellerProductManager() {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="h-8 px-2 text-xs"
+                                  className="h-10"
                                   render={
                                     <Link
                                       href={`/dashboard/seller/products/add?edit=${encodeURIComponent(id)}`}
@@ -556,7 +556,7 @@ export default function SellerProductManager() {
                                 <Button
                                   variant="destructive"
                                   size="sm"
-                                  className="h-8 px-2 text-xs"
+                                  className="h-10"
                                   onClick={() => setArchiveTarget(product)}
                                   disabled={loading || Boolean(archivingId)}
                                   aria-label={`Archive ${name}`}
