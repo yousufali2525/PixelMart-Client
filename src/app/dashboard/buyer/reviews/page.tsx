@@ -209,15 +209,6 @@ export default function BuyerReviewsPage() {
                 {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} stars</option>)}
               </select>
             </div>
-            <div className="flex items-end justify-end gap-3 sm:col-span-2">
-              {editingId && <Button type="button" variant="outline" onClick={reset} disabled={busy}>Cancel</Button>}
-              <Button type="submit" disabled={busy}>
-                {busy && (
-                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
-                )}
-                {busy ? "Saving..." : editingId ? "Update Review" : "Submit Review"}
-              </Button>
-            </div>
             <div className="space-y-2 sm:col-span-2">
               <label className="text-sm font-medium" htmlFor="comment">Comment</label>
               <textarea
@@ -230,6 +221,15 @@ export default function BuyerReviewsPage() {
                 className="min-h-28 w-full rounded-lg border bg-background p-3"
                 placeholder="Share your experience with this product"
               />
+            </div>
+            <div className="flex items-end justify-end gap-3 sm:col-span-2">
+              {editingId && <Button type="button" variant="outline" onClick={reset} disabled={busy}>Cancel</Button>}
+              <Button type="submit" disabled={busy}>
+                {busy && (
+                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                )}
+                {busy ? "Saving..." : editingId ? "Update Review" : "Submit Review"}
+              </Button>
             </div>
           </form>
         </CardContent>
