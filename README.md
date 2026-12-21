@@ -33,7 +33,7 @@ New users are assigned the Buyer role by default.
 
 - Email and password authentication using Better Auth.
 - Google authentication.
-- MongoDB authentication adapter.
+- Backend Better Auth with MongoDB authentication adapter.
 - Role-based access control (Admin, Seller, Buyer).
 - Protected routes and server-side authorization.
 - Account status management (Active and Blocked).
@@ -86,7 +86,7 @@ New users are assigned the Buyer role by default.
 - Stripe payment integration.
 - Server-side payment processing and verification.
 - Payment success, failed, and cancelled pages.
-- Private digital product file storage using MongoDB GridFS on the backend.
+- Private digital product file storage using Supabase Storage when configured, with MongoDB GridFS as the backend fallback.
 - Only eligible buyers with paid orders can download purchased files.
 - Server-side role and ownership verification.
 - Sensitive credentials stored in environment variables.
@@ -123,7 +123,7 @@ New users are assigned the Buyer role by default.
 - TypeScript
 - Tailwind CSS 4
 - Better Auth
-- Axios
+- Fetch API
 - Zustand
 - React Hook Form
 - Zod
@@ -137,8 +137,7 @@ New users are assigned the Buyer role by default.
 - Express.js 5
 - TypeScript
 - MongoDB
-- MongoDB GridFS
-- Mongoose
+- MongoDB GridFS / Supabase Storage
 - Better Auth
 - JWT
 - Stripe
@@ -186,6 +185,7 @@ New users are assigned the Buyer role by default.
 
 ```text
 client/
+├── public/
 ├── src/
 │   ├── app/
 │   │   ├── about/
@@ -207,15 +207,21 @@ client/
 │   │   ├── unauthorized/
 │   │   └── wishlist/
 │   ├── components/
-│   ├── config/
-│   ├── constants/
+│   │   ├── dashboard/
+│   │   ├── forms/
+│   │   ├── guards/
+│   │   ├── home/
+│   │   ├── layout/
+│   │   ├── products/
+│   │   ├── profile/
+│   │   ├── providers/
+│   │   ├── seller/
+│   │   ├── shared/
+│   │   └── ui/
 │   ├── hooks/
 │   ├── lib/
-│   ├── providers/
-│   ├── services/
 │   ├── store/
 │   └── types/
-├── public/
 ├── package.json
 ├── package-lock.json
 ├── next.config.ts
@@ -223,7 +229,7 @@ client/
 └── README.md
 ```
 
-The frontend follows a modular structure. The `app` directory contains application pages and routes, while shared components, configuration, hooks, services, providers, state management, and TypeScript types are organized separately.
+The frontend follows a modular structure. The `app` directory contains application pages and routes, while shared components, hooks, API helpers, state management, and TypeScript types are organized separately.
 
 ## Installation & Setup
 
@@ -257,11 +263,11 @@ Create a `.env.local` file in the client root directory.
 
 ```env
 # Backend API
-NEXT_PUBLIC_API_URL=http://localhost:5000
 API_PROXY_TARGET=http://localhost:5000
 
 # Frontend Application
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SUPPORT_EMAIL=support@pixelmart.com
 
 # Better Auth
 NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
@@ -320,10 +326,10 @@ The frontend uses the following environment variables:
 
 | Variable | Purpose |
 |---|---|
-| `API_PROXY_TARGET` | Backend API proxy target |
-| `NEXT_PUBLIC_BETTER_AUTH_URL` | Better Auth client URL configuration |
-| `NEXT_PUBLIC_API_URL` | Backend API URL |
+| `API_PROXY_TARGET` | Backend API proxy target used by Next.js rewrites and server-side API requests |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | Better Auth client base URL |
 | `NEXT_PUBLIC_APP_URL` | Frontend application URL |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | Optional support email (defaults to `support@pixelmart.com`) |
 | `NEXT_PUBLIC_IMGBB_API_KEY` | ImgBB image upload API key |
 
 ## Available Scripts
@@ -343,7 +349,7 @@ The frontend uses the following environment variables:
 | Frontend | Vercel |
 | Backend API | Render |
 | Database | MongoDB Atlas |
-| Private File Storage | MongoDB GridFS |
+| Private File Storage | Supabase Storage (optional) with MongoDB GridFS fallback |
 | Payment Gateway | Stripe |
 | AI Recommendations | Google Gemini |
 

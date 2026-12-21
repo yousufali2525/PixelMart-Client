@@ -25,6 +25,20 @@ const configs: Record<Props["type"], string> = {
   orders: endpoints.orders.adminAll,
 };
 
+const searchPlaceholders: Record<Props["type"], string> = {
+  products: "Search product or seller",
+  users: "Search name or email",
+  applications: "Search store, name or email",
+  orders: "Search order, buyer or email",
+};
+
+const statusOptions: Record<Props["type"], string[]> = {
+  products: ["pending", "approved", "rejected", "archived"],
+  users: ["active", "blocked"],
+  applications: ["pending", "approved", "rejected"],
+  orders: ["pending", "completed", "failed", "cancelled"],
+};
+
 const fallbackMeta: PaginationMeta = {
   total: 0,
   page: 1,
@@ -55,7 +69,11 @@ export default function AdminManager({ type }: Props) {
   const params = useSearchParams();
   const { user } = useAuthContext();
   const query = params.toString();
-  const paged = type === "users" || type === "orders";
+  const paged =
+    type === "products" ||
+    type === "applications" ||
+    type === "users" ||
+    type === "orders";
   const [items, setItems] = useState<Row[]>([]);
   const [meta, setMeta] = useState<PaginationMeta>(fallbackMeta);
   const [loading, setLoading] = useState(true);
@@ -185,7 +203,7 @@ export default function AdminManager({ type }: Props) {
           <Input
             name="search"
             defaultValue={get("search")}
-            placeholder={type === "users" ? "Search name or email" : "Search order, buyer or email"}
+            placeholder={searchPlaceholders[type]}
           />
 
           {type === "users" && (
@@ -211,10 +229,7 @@ export default function AdminManager({ type }: Props) {
             aria-label="Filter by status"
           >
             <option value="">All statuses</option>
-            {(type === "users"
-              ? ["active", "blocked"]
-              : ["pending", "completed", "failed", "cancelled"]
-            ).map((status) => (
+            {statusOptions[type].map((status) => (
               <option key={status} value={status}>
                 {status.charAt(0).toUpperCase() + status.slice(1)}
               </option>
@@ -343,6 +358,10 @@ export default function AdminManager({ type }: Props) {
                         <button disabled={rowBusy || itemRole === "seller"} onClick={() => void action(id, "seller")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
                           {isActionBusy("seller") && spinner}
                           {isActionBusy("seller") ? "Saving..." : "Seller"}
+                        </button>
+                        <button disabled={rowBusy || itemRole === "admin"} onClick={() => void action(id, "admin")} className={`${actionClass} border enabled:hover:bg-muted disabled:hover:bg-transparent`}>
+                          {isActionBusy("admin") && spinner}
+                          {isActionBusy("admin") ? "Saving..." : "Admin"}
                         </button>
                         <button disabled={rowBusy || itemStatus === "blocked"} onClick={() => void action(id, "block")} className={`${actionClass} border text-destructive enabled:hover:bg-destructive/10 disabled:hover:bg-transparent`}>
                           {isActionBusy("block") && spinner}
