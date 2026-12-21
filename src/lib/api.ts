@@ -130,6 +130,7 @@ export const endpoints = {
     adminPayments: "/api/orders/admin/payments",
     mine: "/api/orders/my",
     detail: (id: string) => `/api/orders/my/${id}`,
+    cancel: (id: string) => `/api/orders/${encodeURIComponent(id)}/cancel`,
     create: "/api/orders/checkout",
     verify: "/api/orders/verify",
     downloads: "/api/orders/downloads",
