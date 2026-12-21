@@ -127,6 +127,7 @@ export const endpoints = {
   orders: {
     list: "/api/orders/admin/all",
     adminAll: "/api/orders/admin/all",
+    adminPayments: "/api/orders/admin/payments",
     mine: "/api/orders/my",
     detail: (id: string) => `/api/orders/my/${id}`,
     create: "/api/orders/checkout",
