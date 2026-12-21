@@ -354,7 +354,7 @@ export default function ProfileForm() {
                       label="Upload photo"
                       onUploaded={(url) => updateField("image", url)}
                       disabled={saving}
-                      className="w-full sm:w-auto"
+                      className="w-full sm:w-auto border-transparent bg-primary text-primary-foreground shadow-sm enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] enabled:hover:text-primary-foreground dark:border-transparent dark:bg-primary dark:enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] dark:enabled:hover:text-primary-foreground"
                     />
                   </div>
                 </div>
