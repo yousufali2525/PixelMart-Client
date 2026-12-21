@@ -22,7 +22,7 @@ export function Navbar() {
     { href: "/", label: "Home" },
     { href: "/explore", label: "Explore Products" },
     ...(isAuthenticated && role === "buyer" ? [{ href: "/wishlist", label: "Wishlist" }] : []),
-    { href: "/become-seller", label: "Become a Seller" },
+    ...(!isAuthenticated || role === "buyer" ? [{ href: "/become-seller", label: "Become a Seller" }] : []),
     ...(isAuthenticated ? [{ href: `/dashboard/${role}`, label: "Dashboard" }] : []),
   ];
 
