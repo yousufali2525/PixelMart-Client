@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { api, endpoints } from "@/lib/api";
 import type { ApiResponse, Order } from "@/types";
@@ -13,6 +13,7 @@ const POLL_TIMEOUT_MS = 18000;
 function Cancelled() {
   const orderId = useSearchParams().get("order_id");
   const router = useRouter();
+  const [checking, setChecking] = useState(Boolean(orderId));
 
   useEffect(() => {
     if (!orderId) return;
@@ -46,6 +47,8 @@ function Cancelled() {
         // Keep the Cancelled page visible and retry in the background.
       }
 
+      if (active) setChecking(false);
+
       if (active && Date.now() < deadline) {
         timer = setTimeout(() => {
           void checkPaymentStatus();
@@ -64,18 +67,29 @@ function Cancelled() {
   return (
     <main className="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-20">
       <div className="mx-auto w-full max-w-lg">
-        <h1 className="page-heading">Payment cancelled</h1>
+        {checking ? (
+          <>
+            <h1 className="page-heading">Checking payment status</h1>
+            <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">
+              Please wait...
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className="page-heading">Payment cancelled</h1>
 
-        <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">
-          Your cart is still saved.
-        </p>
+            <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">
+              Your cart is still saved.
+            </p>
 
-        <Link
-          href="/cart"
-          className={`${buttonVariants()} mt-7 min-w-40`}
-        >
-          Back to cart
-        </Link>
+            <Link
+              href="/cart"
+              className={`${buttonVariants()} mt-7 min-w-40`}
+            >
+              Back to cart
+            </Link>
+          </>
+        )}
       </div>
     </main>
   );
@@ -87,9 +101,9 @@ export default function PaymentCancelledPage() {
       fallback={
         <main className="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16 text-center sm:px-6 sm:py-20">
           <div className="mx-auto w-full max-w-lg">
-            <h1 className="page-heading">Payment cancelled</h1>
+            <h1 className="page-heading">Checking payment status</h1>
             <p className="mx-auto mt-3 max-w-md text-base leading-7 text-muted-foreground">
-              Your cart is still saved.
+              Please wait...
             </p>
           </div>
         </main>
