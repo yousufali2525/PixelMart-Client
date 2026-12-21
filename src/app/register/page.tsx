@@ -281,7 +281,7 @@ function RegisterForm() {
                     label="Upload photo"
                     onUploaded={(url) => updateField("image", url)}
                     disabled={busy || googleBusy}
-                    className="h-10"
+                    className="h-10 border-transparent bg-primary text-primary-foreground shadow-sm enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] enabled:hover:text-primary-foreground dark:border-transparent dark:bg-primary dark:enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] dark:enabled:hover:text-primary-foreground"
                   />
                 </div>
               </div>
