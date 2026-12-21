@@ -821,6 +821,7 @@ export default function SellerProductForm() {
                         label="Upload thumbnail"
                         onUploaded={(url) => updateField("thumbnail", url)}
                         disabled={submitting}
+                        className="h-10 border-transparent bg-primary text-primary-foreground shadow-sm enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] enabled:hover:text-primary-foreground dark:border-transparent dark:bg-primary dark:enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] dark:enabled:hover:text-primary-foreground"
                       />
                       {values.thumbnail ? (
                         <Button
@@ -881,6 +882,7 @@ export default function SellerProductForm() {
                     label="Upload preview"
                     onUploaded={addPreview}
                     disabled={submitting || previewImages.length >= MAX_PREVIEWS}
+                    className="h-10 border-transparent bg-primary text-primary-foreground shadow-sm enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] enabled:hover:text-primary-foreground dark:border-transparent dark:bg-primary dark:enabled:hover:bg-[color-mix(in_oklch,var(--primary),black_10%)] dark:enabled:hover:text-primary-foreground"
                   />
                 </div>
                 {previewImages.length > 0 ? (
@@ -939,7 +941,7 @@ export default function SellerProductForm() {
                   aria-describedby={
                     errors.file ? "product-file-error" : "product-file-hint"
                   }
-                  className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground"
+                  className="h-10 cursor-pointer py-1.5 file:mr-3 file:h-7 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-[color-mix(in_oklch,var(--primary),black_10%)] file:cursor-pointer"
                 />
                 <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-3 text-sm">
                   {file ? (
