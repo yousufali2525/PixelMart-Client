@@ -122,7 +122,7 @@ export default function DashboardHome({ role }: { role: DashboardRole }) {
     }
 
     if (currentRole !== role) {
-      if (currentRole) router.replace(`/dashboard/${currentRole}`);
+      router.replace("/unauthorized");
       return;
     }
 

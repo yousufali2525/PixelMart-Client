@@ -77,7 +77,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     }
 
     if (wrongSection) {
-      router.replace(`/dashboard/${currentRole}`);
+      router.replace("/unauthorized");
     }
   }, [isLoading, isAuthenticated, isBlocked, validRole, wrongSection, currentRole, router]);
 
