@@ -114,8 +114,15 @@ export default function SellerProfilePage() {
   }
   if (error || !seller) return <main className="mx-auto w-full max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8"><p className="break-words text-sm text-destructive">{error || "Seller not found."}</p></main>;
 
-  const sellerName = String(seller.storeName ?? seller.name ?? "Seller");
   const rawProducts = Array.isArray(seller.products) ? seller.products as Record<string, unknown>[] : [];
+  const storeName = typeof seller.storeName === "string" ? seller.storeName.trim() : "";
+  const accountName = typeof seller.name === "string" ? seller.name.trim() : "";
+  const sellerName = storeName || accountName || "Seller";
+  const sellerImage = typeof seller.image === "string" ? seller.image.trim() : "";
+  const sellerDescription =
+    (typeof seller.bio === "string" && seller.bio.trim()) ||
+    (typeof seller.storeDescription === "string" && seller.storeDescription.trim()) ||
+    "";
   const products = rawProducts.map((product, index) =>
     toProduct(product, index, params.id, sellerName)
   );
@@ -123,10 +130,12 @@ export default function SellerProfilePage() {
     <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
       <Card className="rounded-2xl">
         <CardContent className="flex flex-wrap items-center gap-5 p-6 sm:p-8">
-          <Avatar src={typeof seller.image === "string" ? seller.image : ""} name={sellerName} size="xl" />
+          <Avatar src={sellerImage} name={sellerName} size="xl" />
           <div className="min-w-0">
             <h1 className="page-heading break-words">{sellerName}</h1>
-            <p className="mt-2 max-w-2xl break-words text-base leading-7 text-muted-foreground">{String(seller.bio ?? seller.storeDescription ?? "")}</p>
+            {sellerDescription ? (
+              <p className="mt-2 max-w-2xl break-words text-base leading-7 text-muted-foreground">{sellerDescription}</p>
+            ) : null}
           </div>
         </CardContent>
       </Card>
