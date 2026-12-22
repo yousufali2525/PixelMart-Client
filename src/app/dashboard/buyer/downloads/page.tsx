@@ -61,8 +61,8 @@ export default function DownloadsPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10">
-      <div className="mb-8 flex items-center justify-between gap-4">
-        <div><h1 className="text-3xl font-bold">My Downloads</h1><p className="mt-2 text-muted-foreground">Access your purchased digital files.</p></div>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0"><h1 className="text-3xl font-bold">My Downloads</h1><p className="mt-2 text-muted-foreground">Access your purchased digital files.</p></div>
         <Button variant="outline" onClick={() => void load()} disabled={loading || busyIds.length > 0}>
           {loading ? (
             <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
@@ -78,12 +78,14 @@ export default function DownloadsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((item) => (
-            <Card key={item.productId}><CardContent className="flex items-center gap-4 p-5">
-              <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                <SafeImage src={item.thumbnail} alt={item.name ?? "Digital product"} className="h-full w-full object-cover" />
+            <Card key={item.productId}><CardContent className="flex flex-col gap-4 p-4 sm:p-5">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                  <SafeImage src={item.thumbnail} alt={item.name ?? "Digital product"} className="h-full w-full object-cover" />
+                </div>
+                <div className="min-w-0 flex-1"><h2 className="break-words font-semibold">{item.name ?? "Digital product"}</h2><p className="text-sm text-muted-foreground">{item.fileType ?? "Digital file"}</p></div>
               </div>
-              <div className="min-w-0 flex-1"><h2 className="truncate font-semibold">{item.name ?? "Digital product"}</h2><p className="text-sm text-muted-foreground">{item.fileType ?? "Digital file"}</p></div>
-              <Button size="sm" disabled={busyIds.includes(item.productId) || item.available === false} onClick={() => void download(item.productId, item.name ?? "download")}>
+              <Button size="sm" className="w-full shrink-0" disabled={busyIds.includes(item.productId) || item.available === false} onClick={() => void download(item.productId, item.name ?? "download")}>
                 {busyIds.includes(item.productId) ? (
                   <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
                 ) : (

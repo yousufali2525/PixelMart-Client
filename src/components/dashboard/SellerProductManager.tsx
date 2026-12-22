@@ -596,7 +596,7 @@ export default function SellerProductManager() {
         <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Archive product</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="break-words">
               Are you sure you want to archive {archiveName}? It will be removed from your
               active listings but kept in your account history.
             </DialogDescription>

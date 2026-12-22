@@ -191,7 +191,7 @@ export default function AdminPaymentsPage() {
         <Card><CardContent className="p-10 text-center text-muted-foreground">No payments found.</CardContent></Card>
       ) : (
         <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[960px] text-left text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="p-3">Order</th>
