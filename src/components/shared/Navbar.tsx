@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,8 +15,19 @@ export function Navbar() {
   const { isAuthenticated, isLoading, role, user } = useAuth();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [authLoadingTimedOut, setAuthLoadingTimedOut] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading) {
+      setAuthLoadingTimedOut(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => setAuthLoadingTimedOut(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   const links = [
     { href: "/", label: "Home" },
@@ -57,7 +68,7 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          {isLoading ? null : isAuthenticated ? (
+          {isAuthenticated ? (
             <div className="ml-2 flex items-center gap-2 border-l border-border pl-3">
               <Avatar src={user?.image} name={user?.name || user?.email} size="sm" />
               <Button variant="outline" size="sm" onClick={logout} disabled={loggingOut}>
@@ -69,7 +80,7 @@ export function Navbar() {
                 ) : "Logout"}
               </Button>
             </div>
-          ) : (
+          ) : isLoading && !authLoadingTimedOut ? null : (
             <div className="ml-2 flex items-center gap-2 border-l border-border pl-3">
               <Link href="/login" onClick={() => setOpen(false)} className={buttonVariants({ variant: "outline", size: "sm" })}>
                 Login
@@ -114,7 +125,7 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            {isLoading ? null : isAuthenticated ? (
+            {isAuthenticated ? (
               <div className="mt-3 flex flex-col gap-3 border-t border-border pt-4">
                 <div className="flex items-center justify-between gap-3 px-1">
                   <Avatar src={user?.image} name={user?.name || user?.email} size="md" />
@@ -128,7 +139,7 @@ export function Navbar() {
                   </Button>
                 </div>
               </div>
-            ) : (
+            ) : isLoading && !authLoadingTimedOut ? null : (
               <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-4">
                 <Link href="/login" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
                   Login
